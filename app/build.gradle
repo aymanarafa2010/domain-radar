@@ -50,12 +50,11 @@ android {
     }
 }
 
-// Firebase pulls in the empty listenablefuture artifact, which hides the class that WorkManager's
-// Worker type needs at compile time. Force the real one back.
+// Firebase pulls in an empty listenablefuture artifact that hides the ListenableFuture class
+// WorkManager's Worker type needs. Guava (already on the classpath through Firebase) has it, so
+// drop the empty jar instead of shadowing it.
 configurations.all {
-    resolutionStrategy {
-        force 'com.google.guava:listenablefuture:1.0'
-    }
+    exclude group: 'com.google.guava', module: 'listenablefuture'
 }
 
 dependencies {
