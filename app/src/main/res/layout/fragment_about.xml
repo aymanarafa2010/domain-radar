@@ -229,18 +229,11 @@
                     android:text="Domain Radar puts the everyday domain tools in one place: today's dropped names, availability checks with live prices, a scored read on a name, keyword suggestions, portfolio expiry tracking, and alerts when a name you watch gets registered." />
 
                 <TextView
-                    style="@style/Text.DomainRadar.Caption"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_3"
-                    android:text="Sources" />
-
-                <TextView
                     style="@style/Text.DomainRadar.Meta"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_2"
-                    android:text="Namedry (drop list), RDAP registry data, and Porkbun pricing. All public and free, no account needed, and your portfolio and watch list stay on the phone." />
+                    android:layout_marginTop="@dimen/space_3"
+                    android:text="Your portfolio and watch list stay on your phone." />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
