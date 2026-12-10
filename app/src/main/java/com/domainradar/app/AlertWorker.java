@@ -78,7 +78,7 @@ public class AlertWorker extends Worker {
 
         String extra = r.expires == null ? "" : " — ينتهي " + Ui.shortDate(r.expires);
         NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, CHANNEL)
-                .setSmallIcon(R.drawable.ic_launcher)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle("تم تسجيل اسم من قائمتك")
                 .setContentText(domain + extra)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(domain + extra))

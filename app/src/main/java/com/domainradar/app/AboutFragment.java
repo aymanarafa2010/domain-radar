@@ -49,7 +49,7 @@ public class AboutFragment extends Fragment {
                     .getPackageInfo(requireContext().getPackageName(), 0).versionName;
             version.setText("Version " + name);
         } catch (Exception ignored) {
-            version.setText("Version 1.0");
+            version.setText("Version 1.1");
         }
     }
 }
