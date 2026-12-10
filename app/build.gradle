@@ -50,6 +50,14 @@ android {
     }
 }
 
+// Firebase pulls in the empty listenablefuture artifact, which hides the class that WorkManager's
+// Worker type needs at compile time. Force the real one back.
+configurations.all {
+    resolutionStrategy {
+        force 'com.google.guava:listenablefuture:1.0'
+    }
+}
+
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.6.1'
     implementation 'com.google.android.material:material:1.11.0'
