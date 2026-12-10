@@ -84,8 +84,23 @@ public class SubscriptionFragment extends SafeFragment {
             showKeyStatus("تم التفعيل. النسخة الكاملة مفتوحة على الجهاز ده.", true);
             render();
         } else {
-            showKeyStatus("المفتاح مش صح. راجع الحروف والأرقام وابعتلي لو المشكلة مستمرة.", false);
+            String reason = e.lastReason();
+            android.util.Log.w("DomainRadar", "license rejected: " + reason
+                    + " input=" + License.mask(typed));
+            showKeyStatus("المفتاح مش صح: " + why(reason)
+                    + "\n(كود: " + reason + ")", false);
         }
+    }
+
+    /** The same codes License returns, in words the user can act on. */
+    private String why(String reason) {
+        if (reason == null) return "";
+        if (License.EMPTY.equals(reason)) return "اكتب المفتاح الأول";
+        if (License.LENGTH_WRONG.equals(reason)) return "المفتاح ناقص أو فيه حروف زيادة";
+        if (License.PREFIX_WRONG.equals(reason)) return "المفتاح لازم يبدأ بـ DR";
+        if (License.BAD_CHARS.equals(reason)) return "فيه حروف مش مسموحة في المفتاح";
+        if (License.CHECKSUM_WRONG.equals(reason)) return "فيه حرف أو رقم غلط، راجع المفتاح";
+        return "مش متطابق";
     }
 
     private void showKeyStatus(String text, boolean ok) {
