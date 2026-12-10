@@ -54,6 +54,11 @@ public class SubscriptionFragment extends SafeFragment {
         features = v.findViewById(R.id.planFeatures);
         key = v.findViewById(R.id.planKey);
         v.findViewById(R.id.planActivate).setOnClickListener(x -> activate());
+        ((TextView) v.findViewById(R.id.planPrice)).setText(Plan.PRICE);
+        ((TextView) v.findViewById(R.id.planPriceUnit)).setText(Plan.PRICE_UNIT);
+        ((TextView) v.findViewById(R.id.planFree)).setText("بعد التجربة، المجاني بيفضل فيه "
+                + Plan.FREE_DOMAIN_CHECKS + " فحص دومين و" + Plan.FREE_SUGGESTIONS
+                + " اقتراحات. بياناتك ومحفظتك بتفضل زي ما هي.");
         render();
     }
 

@@ -189,7 +189,7 @@ public class SearchFragment extends SafeFragment {
         try {
             gate.removeAllViews();
             gate.addView(Lock.card(requireContext(), "الفحص المجاني خلص",
-                    "المجاني فيه 25 فحص. النسخة الكاملة بتفتح فحص من غير حد، "
+                    "المجاني فيه " + Plan.FREE_DOMAIN_CHECKS + " فحص. النسخة الكاملة بتفتح فحص من غير حد، "
                             + "مع التقييم وإشارات المشتري."));
             gate.setVisibility(android.view.View.VISIBLE);
             resultCard.setVisibility(android.view.View.GONE);
