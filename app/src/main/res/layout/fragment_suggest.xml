@@ -70,6 +70,7 @@
             android:visibility="gone">
 
             <TextView
+                android:id="@+id/footnoteText"
                 style="@style/Text.DomainRadar.Meta"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

@@ -20,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Section 1: the daily dropped-domain feed from Namedry (public API, no account). */
-public class DropsFragment extends Fragment {
+public class DropsFragment extends SafeFragment {
 
     private static final String FEED =
             "https://api.namedry.com/api/drops?min_score=85&available=true&limit=60&sort=best";
@@ -38,15 +38,13 @@ public class DropsFragment extends Fragment {
     private View chip90;
     private int minScore = 0;
 
-    @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
+    protected View buildView(@NonNull LayoutInflater inflater, ViewGroup container) {
         return inflater.inflate(R.layout.fragment_drops, container, false);
     }
 
     @Override
-    public void onViewCreated(@NonNull View v, @Nullable Bundle savedInstanceState) {
+    protected void bind(@NonNull View v) {
         refresh = v.findViewById(R.id.refresh);
         skeleton = v.findViewById(R.id.skeleton);
         empty = v.findViewById(R.id.empty);

@@ -45,6 +45,15 @@ public class AlertWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
+        try {
+            return check();
+        } catch (Throwable t) {
+            android.util.Log.e("DomainRadar", "alert check failed", t);
+            return Result.success();
+        }
+    }
+
+    private Result check() {
         Context ctx = getApplicationContext();
         Store store = new Store(ctx);
         List<String> watch = store.list(Store.WATCH);

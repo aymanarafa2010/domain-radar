@@ -17,29 +17,29 @@ import androidx.fragment.app.Fragment;
 import com.google.android.material.card.MaterialCardView;
 
 /** Section 4: build candidate names from a keyword, then check them at the registry. */
-public class SuggestFragment extends Fragment {
+public class SuggestFragment extends SafeFragment {
 
     private EditText input;
     private TextView status;
     private TextView caption;
     private LinearLayout results;
-    private TextView footnote;
+    private View footnote;
+    private TextView footnoteText;
     private TextView go;
 
-    @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
+    protected View buildView(@NonNull LayoutInflater inflater, ViewGroup container) {
         return inflater.inflate(R.layout.fragment_suggest, container, false);
     }
 
     @Override
-    public void onViewCreated(@NonNull View v, @Nullable Bundle savedInstanceState) {
+    protected void bind(@NonNull View v) {
         input = v.findViewById(R.id.input);
         status = v.findViewById(R.id.status);
         caption = v.findViewById(R.id.caption);
         results = v.findViewById(R.id.results);
         footnote = v.findViewById(R.id.footnote);
+        footnoteText = v.findViewById(R.id.footnoteText);
         go = v.findViewById(R.id.go);
         go.setOnClickListener(x -> run());
     }
@@ -86,7 +86,7 @@ public class SuggestFragment extends Fragment {
             status.setText("جرّبت " + res.tried + " اسم حوالين «" + keyword + "» — مفيش ولا واحد متاح");
             caption.setVisibility(View.GONE);
             footnote.setVisibility(View.VISIBLE);
-            footnote.setText("من اللي اتجرب: " + join(res.samples)
+            footnoteText.setText("من اللي اتجرب: " + join(res.samples)
                     + "\nجرّب كلمة أقصر، أو كلمة مختلفة، أو بص على قسم الاسقاطات.");
             return;
         }
@@ -99,7 +99,7 @@ public class SuggestFragment extends Fragment {
         for (Suggest.Item it : res.items) results.addView(card(it));
 
         footnote.setVisibility(View.VISIBLE);
-        footnote.setText("الترتيب: الأقصر الأول، وبعدين اللي مفيش امتدادات تانية مسجلة. "
+        footnoteText.setText("الترتيب: الأقصر الأول، وبعدين اللي مفيش امتدادات تانية مسجلة. "
                 + "علامة «شركة على .net» إشارة إن في شركة شغالة على نفس الاسم — راجعها قبل ما تشتري.");
     }
 

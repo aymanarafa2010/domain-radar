@@ -101,19 +101,25 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void show(int index) {
-        String tag = "tab" + index;
-        FragmentManager fm = getSupportFragmentManager();
-        Fragment f = fm.findFragmentByTag(tag);
-        FragmentTransaction tx = fm.beginTransaction();
-        if (f == null) {
-            f = create(index);
-            tx.add(R.id.container, f, tag);
+        try {
+            String tag = "tab" + index;
+            FragmentManager fm = getSupportFragmentManager();
+            Fragment f = fm.findFragmentByTag(tag);
+            FragmentTransaction tx = fm.beginTransaction();
+            if (f == null) {
+                f = create(index);
+                tx.add(R.id.container, f, tag);
+            }
+            if (current != null && current != f) tx.hide(current);
+            tx.show(f);
+            tx.commitAllowingStateLoss();
+            current = f;
+            applyHeading(index);
+        } catch (Throwable t) {
+            // A broken screen must not take the whole app down.
+            android.util.Log.e("DomainRadar", "tab failed", t);
+            Ui.toast(this, "تعذر فتح القسم: " + Safe.describe(t).split("\n")[0]);
         }
-        if (current != null && current != f) tx.hide(current);
-        tx.show(f);
-        tx.commitAllowingStateLoss();
-        current = f;
-        applyHeading(index);
     }
 
     private void applyHeading(int index) {

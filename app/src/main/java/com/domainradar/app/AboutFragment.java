@@ -13,20 +13,18 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 /** About: the developer behind the app, experience and a tappable contact address. */
-public class AboutFragment extends Fragment {
+public class AboutFragment extends SafeFragment {
 
     private static final String EMAIL = "ayman.arafa2010@gmail.com";
     private static final String FACEBOOK = "https://www.facebook.com/zizo.love2";
 
-    @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
+    protected View buildView(@NonNull LayoutInflater inflater, ViewGroup container) {
         return inflater.inflate(R.layout.fragment_about, container, false);
     }
 
     @Override
-    public void onViewCreated(@NonNull View v, @Nullable Bundle savedInstanceState) {
+    protected void bind(@NonNull View v) {
         v.findViewById(R.id.contactCard).setOnClickListener(x -> {
             try {
                 Intent i = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + EMAIL));
@@ -49,7 +47,7 @@ public class AboutFragment extends Fragment {
                     .getPackageInfo(requireContext().getPackageName(), 0).versionName;
             version.setText("Version " + name);
         } catch (Exception ignored) {
-            version.setText("Version 1.1");
+            version.setText("Version 1.2");
         }
     }
 }

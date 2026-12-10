@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Section 5: my portfolio with expiry and days left, read from the registry. */
-public class PortfolioFragment extends Fragment {
+public class PortfolioFragment extends SafeFragment {
 
     private final List<Row> items = new ArrayList<>();
     private RowAdapter adapter;
@@ -30,15 +30,13 @@ public class PortfolioFragment extends Fragment {
     private TextView emptySub;
     private Store store;
 
-    @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
+    protected View buildView(@NonNull LayoutInflater inflater, ViewGroup container) {
         return inflater.inflate(R.layout.fragment_portfolio, container, false);
     }
 
     @Override
-    public void onViewCreated(@NonNull View v, @Nullable Bundle savedInstanceState) {
+    protected void bind(@NonNull View v) {
         store = new Store(requireContext());
         input = v.findViewById(R.id.input);
         status = v.findViewById(R.id.status);

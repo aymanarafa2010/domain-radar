@@ -21,7 +21,7 @@ import com.google.android.material.card.MaterialCardView;
 import java.util.List;
 
 /** Section 2 + 3 in one screen: registry status, price, registrar links and the local score. */
-public class SearchFragment extends Fragment {
+public class SearchFragment extends SafeFragment {
 
     private EditText input;
     private TextView hint;
@@ -37,15 +37,13 @@ public class SearchFragment extends Fragment {
     private LinearLayout regButtons;
     private MaterialCardView resultCard;
 
-    @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
+    protected View buildView(@NonNull LayoutInflater inflater, ViewGroup container) {
         return inflater.inflate(R.layout.fragment_search, container, false);
     }
 
     @Override
-    public void onViewCreated(@NonNull View v, @Nullable Bundle savedInstanceState) {
+    protected void bind(@NonNull View v) {
         input = v.findViewById(R.id.input);
         hint = v.findViewById(R.id.hint);
         domain = v.findViewById(R.id.domain);

@@ -15,8 +15,22 @@ public class Ui {
     private static final ExecutorService POOL = Executors.newFixedThreadPool(6);
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
+    /** Application context, set once at startup so background failures can be reported. */
+    public static Context APP;
+
+    /** Runs work off the main thread; a failure is reported on screen instead of crashing. */
     public static void io(Runnable r) {
-        POOL.execute(r);
+        POOL.execute(() -> {
+            try {
+                r.run();
+            } catch (Throwable t) {
+                android.util.Log.e("DomainRadar", "background task failed", t);
+                final String shortMsg = Safe.describe(t).split("\n")[0];
+                MAIN.post(() -> {
+                    if (APP != null) Toast.makeText(APP, "خطأ: " + shortMsg, Toast.LENGTH_LONG).show();
+                });
+            }
+        });
     }
 
     public static void main(Runnable r) {
