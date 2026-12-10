@@ -20,8 +20,8 @@ public class CrashActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_crash);
 
-        String text = getIntent() == null ? null : getIntent().getStringExtra(EXTRA_ERROR);
-        if (text == null || text.isEmpty()) text = "خطأ غير معروف";
+        String raw = getIntent() == null ? null : getIntent().getStringExtra(EXTRA_ERROR);
+        final String text = (raw == null || raw.isEmpty()) ? "خطأ غير معروف" : raw;
 
         TextView error = findViewById(R.id.errorText);
         error.setText(text);
