@@ -23,7 +23,7 @@ public class SuggestFragment extends Fragment {
     private TextView status;
     private TextView caption;
     private LinearLayout results;
-    private View footnote;
+    private TextView footnote;
     private TextView go;
 
     @Nullable
