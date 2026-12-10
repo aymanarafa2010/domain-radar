@@ -23,38 +23,57 @@ import java.util.List;
 public class DropsFragment extends Fragment {
 
     private static final String FEED =
-            "https://api.namedry.com/api/drops?min_score=90&available=true&limit=60&sort=best";
+            "https://api.namedry.com/api/drops?min_score=85&available=true&limit=60&sort=best";
 
-    private final List<DomainItem> items = new ArrayList<>();
-    private DomainAdapter adapter;
+    private final List<Row> all = new ArrayList<>();
+    private final List<Row> shown = new ArrayList<>();
+    private RowAdapter adapter;
     private SwipeRefreshLayout refresh;
-    private TextView empty;
+    private View skeleton;
+    private View empty;
+    private TextView emptyTitle;
+    private TextView emptySub;
+    private View chipAll;
+    private View chip95;
+    private View chip90;
+    private int minScore = 0;
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_list, container, false);
+        return inflater.inflate(R.layout.fragment_drops, container, false);
     }
 
     @Override
     public void onViewCreated(@NonNull View v, @Nullable Bundle savedInstanceState) {
         refresh = v.findViewById(R.id.refresh);
+        skeleton = v.findViewById(R.id.skeleton);
         empty = v.findViewById(R.id.empty);
-        RecyclerView rv = v.findViewById(R.id.list);
-        rv.setLayoutManager(new LinearLayoutManager(requireContext()));
-        adapter = new DomainAdapter(items, item -> Detail.show(requireContext(), item.name, item.meta));
-        rv.setAdapter(adapter);
+        emptyTitle = v.findViewById(R.id.emptyTitle);
+        emptySub = v.findViewById(R.id.emptySub);
+        chipAll = v.findViewById(R.id.chipAll);
+        chip95 = v.findViewById(R.id.chip95);
+        chip90 = v.findViewById(R.id.chip90);
+
+        RecyclerView list = v.findViewById(R.id.list);
+        list.setLayoutManager(new LinearLayoutManager(requireContext()));
+        adapter = new RowAdapter(shown, row -> Detail.show(requireContext(), row.name, row.meta));
+        list.setAdapter(adapter);
+
+        chipAll.setOnClickListener(x -> { minScore = 0; applyFilter(); });
+        chip95.setOnClickListener(x -> { minScore = 95; applyFilter(); });
+        chip90.setOnClickListener(x -> { minScore = 90; applyFilter(); });
+
         refresh.setOnRefreshListener(this::load);
         load();
     }
 
     private void load() {
-        if (refresh == null) return;
-        refresh.setRefreshing(true);
+        skeleton.setVisibility(View.VISIBLE);
         empty.setVisibility(View.GONE);
         Ui.io(() -> {
-            final List<DomainItem> out = new ArrayList<>();
+            final List<Row> out = new ArrayList<>();
             String err = null;
             try {
                 Net.Resp r = Net.get(FEED, 20000);
@@ -63,15 +82,17 @@ public class DropsFragment extends Fragment {
                     if (arr != null) {
                         for (int i = 0; i < arr.length(); i++) {
                             JSONObject o = arr.getJSONObject(i);
-                            String name = o.optString("domain");
-                            StringBuilder meta = new StringBuilder();
-                            meta.append("درجة الاسم: ").append(o.optInt("score"));
-                            if (!o.isNull("brand_score")) meta.append(" · براند: ").append(o.optInt("brand_score"));
-                            String note = o.optString("brand_note", "");
-                            if (!note.isEmpty()) meta.append("\n").append(note);
+                            Row row = new Row(o.optString("domain"));
+                            row.score = o.optInt("score");
+                            StringBuilder meta = new StringBuilder("براند ").append(o.optInt("brand_score"));
                             String date = o.optString("list_date", "");
-                            if (!date.isEmpty()) meta.append("\nتاريخ السقوط: ").append(Ui.shortDate(date));
-                            out.add(new DomainItem(name, meta.toString()));
+                            if (!date.isEmpty()) meta.append(" · سقوط ").append(Ui.shortDate(date));
+                            row.meta = meta.toString();
+                            row.note = o.optString("brand_note", "");
+                            String name = row.name;
+                            int dot = name.lastIndexOf('.');
+                            row.chip = dot > 0 ? name.substring(dot) : "";
+                            out.add(row);
                         }
                     }
                 } else {
@@ -82,16 +103,29 @@ public class DropsFragment extends Fragment {
             }
             final String ferr = err;
             Ui.main(() -> {
-                if (!isAdded() || refresh == null) return;
-                items.clear();
-                items.addAll(out);
-                adapter.notifyDataSetChanged();
+                if (!isAdded()) return;
+                skeleton.setVisibility(View.GONE);
                 refresh.setRefreshing(false);
-                if (items.isEmpty()) {
-                    empty.setText(ferr == null ? "لا توجد أسماء في القائمة الآن" : "تعذر التحميل: " + ferr);
+                all.clear();
+                all.addAll(out);
+                if (all.isEmpty()) {
+                    emptyTitle.setText(ferr == null ? "مفيش أسماء في القائمة الآن" : "تعذر التحميل");
+                    emptySub.setText(ferr == null
+                            ? "جرّب تحديث بعد شوية."
+                            : "مفيش اتصال بالسيرفر. اسحب لتحت للتحديث تاني.");
                     empty.setVisibility(View.VISIBLE);
                 }
+                applyFilter();
             });
         });
+    }
+
+    private void applyFilter() {
+        shown.clear();
+        for (Row r : all) {
+            if (r.score >= minScore) shown.add(r);
+        }
+        adapter.notifyDataSetChanged();
+        empty.setVisibility(shown.isEmpty() && skeleton.getVisibility() != View.VISIBLE ? View.VISIBLE : View.GONE);
     }
 }

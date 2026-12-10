@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 
@@ -20,17 +19,22 @@ import java.util.List;
 /** Section 5: my portfolio with expiry and days left, read from the registry. */
 public class PortfolioFragment extends Fragment {
 
-    private final List<DomainItem> items = new ArrayList<>();
-    private DomainAdapter adapter;
+    private final List<Row> items = new ArrayList<>();
+    private RowAdapter adapter;
     private EditText input;
     private TextView status;
+    private TextView statSoon;
+    private TextView statAvg;
+    private View empty;
+    private TextView emptyTitle;
+    private TextView emptySub;
     private Store store;
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_rows, container, false);
+        return inflater.inflate(R.layout.fragment_portfolio, container, false);
     }
 
     @Override
@@ -38,21 +42,20 @@ public class PortfolioFragment extends Fragment {
         store = new Store(requireContext());
         input = v.findViewById(R.id.input);
         status = v.findViewById(R.id.status);
-        status.setText("اضغط على الاسم لعرض التفاصيل، واضغط مطولاً للحذف.");
+        statSoon = v.findViewById(R.id.statSoon);
+        statAvg = v.findViewById(R.id.statAvg);
+        empty = v.findViewById(R.id.empty);
+        emptyTitle = v.findViewById(R.id.emptyTitle);
+        emptySub = v.findViewById(R.id.emptySub);
         v.findViewById(R.id.go).setOnClickListener(x -> addDomain());
 
-        Button checkAll = new Button(requireContext());
-        checkAll.setText("افحص الانتهاء");
-        checkAll.setAllCaps(false);
-        checkAll.setOnClickListener(x -> checkAll());
-        ((android.widget.LinearLayout) v.findViewById(R.id.actions)).addView(checkAll);
-
-        RecyclerView rv = v.findViewById(R.id.list);
-        rv.setLayoutManager(new LinearLayoutManager(requireContext()));
-        adapter = new DomainAdapter(items, item -> Detail.show(requireContext(), item.name, item.meta));
+        RecyclerView list = v.findViewById(R.id.list);
+        list.setLayoutManager(new LinearLayoutManager(requireContext()));
+        adapter = new RowAdapter(items, row -> Detail.show(requireContext(), row.name, row.meta));
         adapter.setOnLongClick(this::confirmRemove);
-        rv.setAdapter(adapter);
+        list.setAdapter(adapter);
 
+        status.setText("اضغط على الاسم للتفاصيل، واضغط مطولاً للحذف.");
         render();
         checkAll();
     }
@@ -72,13 +75,14 @@ public class PortfolioFragment extends Fragment {
         }
     }
 
-    private void confirmRemove(final DomainItem item) {
+    private void confirmRemove(final Row row) {
         new androidx.appcompat.app.AlertDialog.Builder(requireContext())
                 .setTitle("حذف من المحفظة؟")
-                .setMessage(item.name)
+                .setMessage(row.name)
                 .setPositiveButton("حذف", (d, w) -> {
-                    store.remove(Store.PORTFOLIO, item.name);
+                    store.remove(Store.PORTFOLIO, row.name);
                     render();
+                    checkAll();
                 })
                 .setNegativeButton("إلغاء", null)
                 .show();
@@ -86,38 +90,62 @@ public class PortfolioFragment extends Fragment {
 
     private void render() {
         items.clear();
-        for (String d : store.list(Store.PORTFOLIO)) items.add(new DomainItem(d, "لم يُفحص بعد"));
-        if (adapter != null) adapter.notifyDataSetChanged();
-        if (items.isEmpty() && status != null) status.setText("المحفظة فاضية. أضف أول دومين.");
+        for (String d : store.list(Store.PORTFOLIO)) items.add(new Row(d, "لم يُفحص بعد"));
+        adapter.notifyDataSetChanged();
+        boolean none = items.isEmpty();
+        empty.setVisibility(none ? View.VISIBLE : View.GONE);
+        if (none) {
+            emptyTitle.setText("المحفظة فاضية");
+            emptySub.setText("أضف أول دومين عشان تتابع تاريخ الانتهاء.");
+        }
     }
 
     private void checkAll() {
         final List<String> domains = store.list(Store.PORTFOLIO);
         if (domains.isEmpty()) return;
-        if (status != null) status.setText("جارٍ فحص " + domains.size() + " دومين...");
+        status.setText("جارٍ فحص " + domains.size() + " دومين...");
         Ui.io(() -> {
-            final List<DomainItem> fresh = new ArrayList<>();
+            final List<Row> fresh = new ArrayList<>();
+            long soonest = Long.MAX_VALUE;
+            long sum = 0;
+            int counted = 0;
             for (String d : domains) {
                 Rdap.R r = Rdap.check(d);
-                String meta;
+                Row row = new Row(d);
                 if (r.available()) {
-                    meta = "متاح الآن — يعني التسجيل انتهى! راجعه فوراً";
+                    row.pill = "متاح الآن";
+                    row.meta = "التسجيل انتهى — راجعه فوراً";
+                    row.tag = Pills.BAD;
                 } else if (r.taken()) {
                     long days = Ui.daysLeft(r.expires);
-                    meta = "ينتهي: " + Ui.shortDate(r.expires);
-                    if (days >= 0) meta += "  (باقي " + days + " يوم)";
-                    if (r.registrar != null) meta += "\nالمسجل: " + r.registrar;
+                    row.meta = "ينتهي " + Ui.shortDate(r.expires);
+                    if (days >= 0) {
+                        row.pill = "باقي " + days + " يوم";
+                        row.tag = days < 7 ? Pills.BAD : (days < 30 ? Pills.AMBER : Pills.OK);
+                        soonest = Math.min(soonest, days);
+                        sum += days;
+                        counted++;
+                    } else {
+                        row.pill = "—";
+                        row.tag = Pills.NONE;
+                    }
                 } else {
-                    meta = "تعذر التحقق (" + (r.error == null ? "?" : r.error) + ")";
+                    row.meta = "تعذر التحقق";
+                    row.pill = "—";
+                    row.tag = Pills.NONE;
                 }
-                fresh.add(new DomainItem(d, meta));
+                fresh.add(row);
             }
+            final long fSoonest = soonest;
+            final long fAvg = counted == 0 ? -1 : sum / counted;
             Ui.main(() -> {
                 if (!isAdded()) return;
                 items.clear();
                 items.addAll(fresh);
-                if (adapter != null) adapter.notifyDataSetChanged();
-                if (status != null) status.setText(domains.size() + " دومين في المحفظة");
+                adapter.notifyDataSetChanged();
+                statSoon.setText(fSoonest == Long.MAX_VALUE ? "—" : fSoonest + " يوم");
+                statAvg.setText(fAvg < 0 ? "—" : fAvg + " يوم");
+                status.setText(domains.size() + " دومين في المحفظة");
             });
         });
     }

@@ -5,7 +5,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 
@@ -21,17 +20,20 @@ import java.util.List;
 /** Section 6: watch list with a background check and a notification when a name gets registered. */
 public class AlertsFragment extends Fragment {
 
-    private final List<DomainItem> items = new ArrayList<>();
-    private DomainAdapter adapter;
+    private final List<Row> items = new ArrayList<>();
+    private RowAdapter adapter;
     private EditText input;
     private TextView status;
+    private View empty;
+    private TextView emptyTitle;
+    private TextView emptySub;
     private Store store;
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_rows, container, false);
+        return inflater.inflate(R.layout.fragment_alerts, container, false);
     }
 
     @Override
@@ -39,20 +41,16 @@ public class AlertsFragment extends Fragment {
         store = new Store(requireContext());
         input = v.findViewById(R.id.input);
         status = v.findViewById(R.id.status);
-        status.setText("التطبيق يفحص القائمة في الخلفية كل 6 ساعات ويبلغك. اضغط مطولاً للحذف.");
+        empty = v.findViewById(R.id.empty);
+        emptyTitle = v.findViewById(R.id.emptyTitle);
+        emptySub = v.findViewById(R.id.emptySub);
         v.findViewById(R.id.go).setOnClickListener(x -> addWatch());
 
-        Button checkAll = new Button(requireContext());
-        checkAll.setText("افحص الآن");
-        checkAll.setAllCaps(false);
-        checkAll.setOnClickListener(x -> checkAll());
-        ((android.widget.LinearLayout) v.findViewById(R.id.actions)).addView(checkAll);
-
-        RecyclerView rv = v.findViewById(R.id.list);
-        rv.setLayoutManager(new LinearLayoutManager(requireContext()));
-        adapter = new DomainAdapter(items, item -> Detail.show(requireContext(), item.name, item.meta));
+        RecyclerView list = v.findViewById(R.id.list);
+        list.setLayoutManager(new LinearLayoutManager(requireContext()));
+        adapter = new RowAdapter(items, row -> Detail.show(requireContext(), row.name, row.meta));
         adapter.setOnLongClick(this::confirmRemove);
-        rv.setAdapter(adapter);
+        list.setAdapter(adapter);
 
         AlertWorker.schedule(requireContext());
         render();
@@ -77,13 +75,14 @@ public class AlertsFragment extends Fragment {
         }
     }
 
-    private void confirmRemove(final DomainItem item) {
+    private void confirmRemove(final Row row) {
         new androidx.appcompat.app.AlertDialog.Builder(requireContext())
                 .setTitle("إيقاف المتابعة؟")
-                .setMessage(item.name)
+                .setMessage(row.name)
                 .setPositiveButton("حذف", (d, w) -> {
-                    store.remove(Store.WATCH, item.name);
+                    store.remove(Store.WATCH, row.name);
                     render();
+                    checkAll();
                 })
                 .setNegativeButton("إلغاء", null)
                 .show();
@@ -91,44 +90,51 @@ public class AlertsFragment extends Fragment {
 
     private void render() {
         items.clear();
-        for (String d : store.list(Store.WATCH)) items.add(new DomainItem(d, "لم يُفحص بعد"));
-        if (adapter != null) adapter.notifyDataSetChanged();
-        if (items.isEmpty() && status != null) status.setText("مفيش أسماء مراقبة. أضف اسم.");
+        for (String d : store.list(Store.WATCH)) items.add(new Row(d, "لم يُفحص بعد"));
+        adapter.notifyDataSetChanged();
+        boolean none = items.isEmpty();
+        empty.setVisibility(none ? View.VISIBLE : View.GONE);
+        if (none) {
+            emptyTitle.setText("مفيش أسماء مراقبة");
+            emptySub.setText("أضف اسم عشان يوصلك تنبيه أول ما يتم تسجيله.");
+        }
     }
 
     private void checkAll() {
         final List<String> domains = store.list(Store.WATCH);
         if (domains.isEmpty()) return;
-        if (status != null) status.setText("جارٍ فحص " + domains.size() + " اسم...");
+        status.setText("جارٍ فحص " + domains.size() + " اسم...");
         Ui.io(() -> {
-            final List<DomainItem> fresh = new ArrayList<>();
+            final List<Row> fresh = new ArrayList<>();
             int registered = 0;
             for (String d : domains) {
                 Rdap.R r = Rdap.check(d);
-                String meta;
+                Row row = new Row(d);
                 if (r.taken()) {
                     registered++;
-                    meta = "تم تسجيله ⚠️";
-                    if (r.expires != null) meta += "  —  ينتهي: " + Ui.shortDate(r.expires);
-                    if (r.registrar != null) meta += "\nالمسجل: " + r.registrar;
+                    row.pill = "تم تسجيله";
+                    row.tag = Pills.BAD;
+                    row.meta = r.expires == null ? "اتسجل" : "اتسجل · ينتهي " + Ui.shortDate(r.expires);
                 } else if (r.available()) {
-                    meta = "لا يزال متاحاً";
+                    row.pill = "لا يزال متاحاً";
+                    row.tag = Pills.OK;
+                    row.meta = "آخر فحص " + Ui.stamp();
                 } else {
-                    meta = "تعذر التحقق (" + (r.error == null ? "?" : r.error) + ")";
+                    row.pill = "تعذر الفحص";
+                    row.tag = Pills.AMBER;
+                    row.meta = r.error == null ? "" : r.error;
                 }
-                fresh.add(new DomainItem(d, meta));
+                fresh.add(row);
             }
             final int reg = registered;
             Ui.main(() -> {
                 if (!isAdded()) return;
                 items.clear();
                 items.addAll(fresh);
-                if (adapter != null) adapter.notifyDataSetChanged();
-                if (status != null) {
-                    status.setText(reg == 0
-                            ? "لا جديد: " + domains.size() + " اسم تحت المراقبة"
-                            : "تنبيه: " + reg + " اسم من " + domains.size() + " تم تسجيله");
-                }
+                adapter.notifyDataSetChanged();
+                status.setText(reg == 0
+                        ? "لا جديد: " + domains.size() + " اسم تحت المراقبة"
+                        : "تنبيه: " + reg + " اسم من " + domains.size() + " تم تسجيله");
             });
         });
     }

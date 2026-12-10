@@ -42,6 +42,12 @@ public class Ui {
         return (int) (value * c.getResources().getDisplayMetrics().density);
     }
 
+    /** Local time "yyyy-MM-dd HH:mm" for "last checked" lines. */
+    public static String stamp() {
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US);
+        return f.format(new java.util.Date());
+    }
+
     /** "2027-01-09T12:00:00Z" -> "2027-01-09" */
     public static String shortDate(String iso) {
         if (iso == null) return "";

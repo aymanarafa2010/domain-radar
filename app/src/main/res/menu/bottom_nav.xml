@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/tab_drops" android:icon="@drawable/ic_download" android:title="الاسقاطات" />
+    <item android:id="@+id/tab_search" android:icon="@drawable/ic_search" android:title="البحث" />
+    <item android:id="@+id/tab_suggest" android:icon="@drawable/ic_bulb" android:title="اقتراحات" />
+    <item android:id="@+id/tab_portfolio" android:icon="@drawable/ic_work" android:title="محفظتي" />
+    <item android:id="@+id/tab_alerts" android:icon="@drawable/ic_bell" android:title="تنبيهات" />
+</menu>

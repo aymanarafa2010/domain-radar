@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="space_1">4dp</dimen>
+    <dimen name="space_2">8dp</dimen>
+    <dimen name="space_3">12dp</dimen>
+    <dimen name="space_4">16dp</dimen>
+    <dimen name="space_5">24dp</dimen>
+    <dimen name="space_6">32dp</dimen>
+    <dimen name="radius_card">16dp</dimen>
+    <dimen name="radius_btn">12dp</dimen>
+    <dimen name="radius_input">14dp</dimen>
+    <dimen name="card_pad_h">16dp</dimen>
+    <dimen name="card_pad_v">14dp</dimen>
+    <dimen name="list_gap">12dp</dimen>
+    <dimen name="screen_pad">16dp</dimen>
+    <dimen name="btn_h">44dp</dimen>
+    <dimen name="input_h">48dp</dimen>
+    <dimen name="nav_h">64dp</dimen>
+    <dimen name="iconbtn">40dp</dimen>
+</resources>
