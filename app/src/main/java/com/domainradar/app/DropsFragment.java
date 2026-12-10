@@ -89,9 +89,6 @@ public class DropsFragment extends Fragment {
                             if (!date.isEmpty()) meta.append(" · سقوط ").append(Ui.shortDate(date));
                             row.meta = meta.toString();
                             row.note = o.optString("brand_note", "");
-                            String name = row.name;
-                            int dot = name.lastIndexOf('.');
-                            row.chip = dot > 0 ? name.substring(dot) : "";
                             out.add(row);
                         }
                     }
