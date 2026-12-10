@@ -251,6 +251,6 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_4"
             android:gravity="center"
-            android:text="Version 0.8" />
+            android:text="Version 0.9" />
     </LinearLayout>
 </ScrollView>

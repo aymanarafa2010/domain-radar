@@ -17,7 +17,41 @@
         <item name="android:navigationBarColor">@color/surface</item>
         <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
         <item name="materialCardViewStyle">@style/Widget.DomainRadar.Card</item>
+        <item name="materialAlertDialogTheme">@style/Theme.DomainRadar.Dialog</item>
+        <item name="alertDialogTheme">@style/Theme.DomainRadar.Dialog</item>
+        <item name="snackbarStyle">@style/Widget.DomainRadar.Snackbar</item>
+        <item name="snackbarButtonStyle">@style/Widget.DomainRadar.Snackbar.Button</item>
     </style>
 
     <style name="Theme.DomainRadar.Splash" parent="Theme.DomainRadar" />
+
+    <!-- Dialogs inherit the platform theme unless told otherwise; this keeps them on the app
+         surface colour with the mint accent instead of the default grey Material dialog. -->
+    <style name="Theme.DomainRadar.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorSurfaceContainer">@color/surface</item>
+        <item name="colorSurfaceContainerHigh">@color/surface</item>
+        <item name="colorOnSurface">@color/text</item>
+        <item name="colorOnSurfaceVariant">@color/muted</item>
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorOnPrimary">@color/on_accent</item>
+        <item name="colorOutline">@color/outline</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.DomainRadar.Dialog</item>
+        <item name="android:windowBackground">@drawable/bg_dialog</item>
+    </style>
+
+    <style name="ShapeAppearance.DomainRadar.Dialog" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">20dp</item>
+    </style>
+
+    <style name="Widget.DomainRadar.Snackbar" parent="Widget.Material3.Snackbar">
+        <item name="backgroundTint">@color/surface2</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.DomainRadar.Dialog</item>
+    </style>
+
+    <style name="Widget.DomainRadar.Snackbar.Button" parent="Widget.Material3.Button.TextButton.Snackbar">
+        <item name="android:textColor">@color/accent</item>
+    </style>
 </resources>

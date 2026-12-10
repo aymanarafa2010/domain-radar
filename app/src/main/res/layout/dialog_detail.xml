@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="@dimen/screen_pad">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_dialog"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/dDomain"
+                style="@style/Text.DomainRadar.DomainBig"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/dStatus"
+                style="@style/Widget.DomainRadar.Pill"
+                android:layout_width="wrap_content"
+                android:layout_height="22dp"
+                android:background="@drawable/pill_amber"
+                android:textColor="@color/score" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/dMeta"
+            style="@style/Text.DomainRadar.Meta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_2" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="@dimen/space_3"
+            android:background="@color/outline" />
+
+        <TextView
+            android:id="@+id/dPrice"
+            style="@style/Text.DomainRadar.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_3" />
+
+        <TextView
+            android:id="@+id/dTlds"
+            style="@style/Text.DomainRadar.Meta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" />
+
+        <TextView
+            android:id="@+id/dBuyer"
+            style="@style/Text.DomainRadar.Meta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:visibility="gone" />
+
+        <TextView
+            style="@style/Text.DomainRadar.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_4"
+            android:text="التسجيل من" />
+
+        <LinearLayout
+            android:id="@+id/dRegs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_2"
+            android:orientation="vertical" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/dClose"
+            style="@style/Widget.DomainRadar.Button.Ghost"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/btn_h"
+            android:layout_marginTop="@dimen/space_2"
+            android:text="إغلاق" />
+    </LinearLayout>
+</FrameLayout>

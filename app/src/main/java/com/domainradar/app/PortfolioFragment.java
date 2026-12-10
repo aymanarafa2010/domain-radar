@@ -76,7 +76,7 @@ public class PortfolioFragment extends Fragment {
     }
 
     private void confirmRemove(final Row row) {
-        new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                 .setTitle("حذف من المحفظة؟")
                 .setMessage(row.name)
                 .setPositiveButton("حذف", (d, w) -> {
