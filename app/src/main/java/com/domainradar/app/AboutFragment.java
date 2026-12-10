@@ -41,13 +41,8 @@ public class AboutFragment extends SafeFragment {
             Ui.open(requireContext(), FACEBOOK);
         });
 
+        // The version comes from the build itself, so it can never drift from the APK.
         TextView version = v.findViewById(R.id.version);
-        try {
-            String name = requireContext().getPackageManager()
-                    .getPackageInfo(requireContext().getPackageName(), 0).versionName;
-            version.setText("Version " + name);
-        } catch (Exception ignored) {
-            version.setText("Version 1.4");
-        }
+        version.setText("Version " + BuildConfig.VERSION_NAME);
     }
 }

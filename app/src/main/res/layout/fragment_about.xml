@@ -250,7 +250,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_4"
-            android:gravity="center"
-            android:text="Version 1.2" />
+            android:gravity="center" />
     </LinearLayout>
 </ScrollView>
