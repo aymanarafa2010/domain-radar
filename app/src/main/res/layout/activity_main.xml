@@ -41,6 +41,18 @@
         </LinearLayout>
 
         <ImageButton
+            android:id="@+id/appbarPlan"
+            android:layout_width="@dimen/iconbtn"
+            android:layout_height="@dimen/iconbtn"
+            android:layout_marginEnd="@dimen/space_2"
+            android:background="@drawable/bg_iconbtn"
+            android:contentDescription="الاشتراك"
+            android:padding="9dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_crown"
+            app:tint="@color/accent" />
+
+        <ImageButton
             android:id="@+id/appbarAction"
             android:layout_width="@dimen/iconbtn"
             android:layout_height="@dimen/iconbtn"

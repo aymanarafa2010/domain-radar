@@ -36,6 +36,7 @@ public class SearchFragment extends SafeFragment {
     private LinearLayout tldRow;
     private LinearLayout regButtons;
     private MaterialCardView resultCard;
+    private android.view.View gate;
 
     @Override
     protected View buildView(@NonNull LayoutInflater inflater, ViewGroup container) {
@@ -57,6 +58,7 @@ public class SearchFragment extends SafeFragment {
         tldRow = v.findViewById(R.id.tldRow);
         regButtons = v.findViewById(R.id.regButtons);
         resultCard = v.findViewById(R.id.resultCard);
+        gate = v.findViewById(R.id.gate);
         v.findViewById(R.id.go).setOnClickListener(x -> run());
     }
 
@@ -66,6 +68,12 @@ public class SearchFragment extends SafeFragment {
             Ui.toast(requireContext(), "اكتب اسم الدومين");
             return;
         }
+        final Entitlement ent = new Entitlement(requireContext());
+        if (!ent.canCheck()) {
+            showLock();
+            return;
+        }
+        gate.setVisibility(android.view.View.GONE);
         final String d = Rdap.normalize(raw.contains(".") ? raw : raw + ".com");
         hint.setText("جارٍ الفحص...");
         resultCard.setVisibility(View.GONE);
@@ -122,7 +130,12 @@ public class SearchFragment extends SafeFragment {
                     tldRow.addView(count);
                 }
 
-                if (sites.isEmpty()) {
+                if (!ent.full()) {
+                    buyer.setText("إشارات المشتري في النسخة الكاملة — اضغط للتفعيل.");
+                    buyer.setTextColor(ContextCompat.getColor(requireContext(), R.color.score));
+                    buyer.setVisibility(View.VISIBLE);
+                    buyer.setOnClickListener(x -> Lock.open(requireContext()));
+                } else if (sites.isEmpty()) {
                     buyer.setVisibility(View.GONE);
                 } else {
                     StringBuilder sb = new StringBuilder("إشارات المشتري: ");
@@ -167,8 +180,23 @@ public class SearchFragment extends SafeFragment {
                 }
 
                 resultCard.setVisibility(View.VISIBLE);
+                ent.countCheck();
             });
         });
+    }
+
+    private void showLock() {
+        try {
+            gate.removeAllViews();
+            gate.addView(Lock.card(requireContext(), "الفحص المجاني خلص",
+                    "المجاني فيه فحص دومين واحد. النسخة الكاملة بتفتح فحص من غير حد، "
+                            + "مع التقييم وإشارات المشتري."));
+            gate.setVisibility(android.view.View.VISIBLE);
+            resultCard.setVisibility(android.view.View.GONE);
+            hint.setText("افتح النسخة الكاملة وتقدر تفحص أي عدد.");
+        } catch (Throwable t) {
+            Ui.toast(requireContext(), "الفحص المجاني خلص");
+        }
     }
 
     private TextView pill(String text) {

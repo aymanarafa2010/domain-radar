@@ -102,6 +102,15 @@
         android:layout_marginTop="@dimen/space_2"
         android:layout_marginBottom="@dimen/space_2" />
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/export"
+        style="@style/Widget.DomainRadar.Button.Ghost"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_marginBottom="@dimen/space_2"
+        android:text="تصدير المحفظة CSV"
+        android:visibility="gone" />
+
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"

@@ -29,6 +29,7 @@ public class PortfolioFragment extends SafeFragment {
     private TextView emptyTitle;
     private TextView emptySub;
     private Store store;
+    private View export;
 
     @Override
     protected View buildView(@NonNull LayoutInflater inflater, ViewGroup container) {
@@ -46,6 +47,8 @@ public class PortfolioFragment extends SafeFragment {
         emptyTitle = v.findViewById(R.id.emptyTitle);
         emptySub = v.findViewById(R.id.emptySub);
         v.findViewById(R.id.go).setOnClickListener(x -> addDomain());
+        export = v.findViewById(R.id.export);
+        export.setOnClickListener(x -> doExport());
 
         RecyclerView list = v.findViewById(R.id.list);
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -92,10 +95,49 @@ public class PortfolioFragment extends SafeFragment {
         adapter.notifyDataSetChanged();
         boolean none = items.isEmpty();
         empty.setVisibility(none ? View.VISIBLE : View.GONE);
+        if (export != null) {
+            export.setVisibility(none ? View.GONE : View.VISIBLE);
+            boolean open = new Entitlement(requireContext()).canExport();
+            ((android.widget.TextView) export).setText(open ? "تصدير المحفظة CSV"
+                    : "تصدير المحفظة — النسخة الكاملة");
+        }
         if (none) {
             emptyTitle.setText("المحفظة فاضية");
             emptySub.setText("أضف أول دومين عشان تتابع تاريخ الانتهاء.");
         }
+    }
+
+    private void doExport() {
+        try {
+            Entitlement ent = new Entitlement(requireContext());
+            if (!ent.canExport()) {
+                Ui.toast(requireContext(), "التصدير في النسخة الكاملة");
+                Lock.open(requireContext());
+                return;
+            }
+            if (items.isEmpty()) {
+                Ui.toast(requireContext(), "المحفظة فاضية");
+                return;
+            }
+            StringBuilder sb = new StringBuilder("domain,status,details\n");
+            for (Row r : items) {
+                sb.append(q(r.name)).append(',').append(q(r.pill)).append(',')
+                        .append(q(r.meta)).append('\n');
+            }
+            java.io.File f = Export.csv(requireContext(), "domain-radar-portfolio.csv", sb.toString());
+            if (f == null) {
+                Ui.toast(requireContext(), "تعذر تجهيز الملف");
+                return;
+            }
+            Export.share(requireContext(), f, "تصدير المحفظة");
+        } catch (Throwable t) {
+            Ui.toast(requireContext(), "تعذر التصدير: " + Safe.describe(t).split("\n")[0]);
+        }
+    }
+
+    private String q(String s) {
+        if (s == null) return "\"\"";
+        return "\"" + s.replace("\"", "\"\"") + "\"";
     }
 
     private void checkAll() {

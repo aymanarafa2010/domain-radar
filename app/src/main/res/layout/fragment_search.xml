@@ -38,6 +38,14 @@
                 android:text="افحص" />
         </LinearLayout>
 
+        <LinearLayout
+            android:id="@+id/gate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_3"
+            android:orientation="vertical"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/hint"
             style="@style/Text.DomainRadar.Meta"

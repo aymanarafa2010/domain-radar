@@ -33,11 +33,15 @@ public class MainActivity extends AppCompatActivity {
     private TextView title;
     private TextView subtitle;
     private ImageButton action;
+    private ImageButton planButton;
     private BottomNavigationView nav;
 
     private Fragment current;
-    private Fragment about;
-    private boolean aboutOpen;
+
+    /** About and the subscription screen sit over the tabs instead of taking a tab of their own. */
+    private Fragment overlay;
+    private String overlayTag;
+    private boolean overlayOpen;
 
     @Override
     protected void attachBaseContext(Context base) {
@@ -55,20 +59,29 @@ public class MainActivity extends AppCompatActivity {
         title = findViewById(R.id.title);
         subtitle = findViewById(R.id.subtitle);
         action = findViewById(R.id.appbarAction);
+        planButton = findViewById(R.id.appbarPlan);
         nav = findViewById(R.id.nav);
+
+        // Stamps the trial start the first time the app ever opens on this phone.
+        new Entitlement(this).trialStart();
 
         nav.setOnItemSelectedListener(item -> {
             int index = indexOf(item.getItemId());
             if (index >= 0) {
-                closeAbout();
+                closeOverlay();
                 show(index);
             }
             return true;
         });
 
         action.setOnClickListener(v -> {
-            if (aboutOpen) closeAbout();
+            if (overlayOpen) closeOverlay();
             else openAbout();
+        });
+
+        planButton.setOnClickListener(v -> {
+            if (overlayOpen && "plan".equals(overlayTag)) closeOverlay();
+            else openPlan();
         });
 
         show(0);
@@ -123,54 +136,85 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void applyHeading(int index) {
+        if (index < 0 || index >= HEADINGS.length) return;
         title.setText(HEADINGS[index][0]);
         subtitle.setText(HEADINGS[index][1]);
     }
 
+    /** Subscription screen: trial days, what the full version unlocks, license key. */
+    public void openPlan() {
+        try {
+            FragmentManager fm = getSupportFragmentManager();
+            Fragment f = fm.findFragmentByTag("plan");
+            if (f == null) f = new SubscriptionFragment();
+            openOverlay("plan", f, "الاشتراك", "التجربة والنسخة الكاملة", false);
+        } catch (Throwable t) {
+            Ui.toast(this, "تعذر فتح شاشة الاشتراك");
+        }
+    }
+
     private void openAbout() {
+        try {
+            FragmentManager fm = getSupportFragmentManager();
+            Fragment f = fm.findFragmentByTag("about");
+            if (f == null) f = new AboutFragment();
+            openOverlay("about", f, "About", "Domain Radar · Developer & contact", true);
+        } catch (Throwable t) {
+            Ui.toast(this, "تعذر فتح About");
+        }
+    }
+
+    private void openOverlay(String tag, Fragment f, String heading, String sub, boolean ltr) {
         FragmentManager fm = getSupportFragmentManager();
         FragmentTransaction tx = fm.beginTransaction();
-        about = fm.findFragmentByTag("about");
-        if (about == null) {
-            about = new AboutFragment();
-            tx.add(R.id.container, about, "about");
-        }
+        Fragment existing = fm.findFragmentByTag(tag);
+        Fragment target = existing != null ? existing : f;
+        if (existing == null) tx.add(R.id.container, target, tag);
+        if (overlayOpen && overlay != null && overlay != target) tx.hide(overlay);
         if (current != null) tx.hide(current);
-        tx.show(about);
+        tx.show(target);
         tx.commitAllowingStateLoss();
-        aboutOpen = true;
-        // About is an English screen, so the app bar follows it left-to-right.
-        appbar.setLayoutDirection(android.view.View.LAYOUT_DIRECTION_LTR);
-        title.setText("About");
-        subtitle.setText("Domain Radar · Developer & contact");
+
+        overlay = target;
+        overlayTag = tag;
+        overlayOpen = true;
+        appbar.setLayoutDirection(ltr ? android.view.View.LAYOUT_DIRECTION_LTR
+                : android.view.View.LAYOUT_DIRECTION_RTL);
+        title.setText(heading);
+        subtitle.setText(sub);
         action.setImageResource(R.drawable.ic_back);
     }
 
-    private void closeAbout() {
-        if (!aboutOpen || about == null) return;
+    private void closeOverlay() {
+        if (!overlayOpen || overlay == null) return;
         FragmentManager fm = getSupportFragmentManager();
         FragmentTransaction tx = fm.beginTransaction();
-        tx.hide(about);
+        tx.hide(overlay);
         if (current != null) tx.show(current);
         tx.commitAllowingStateLoss();
-        aboutOpen = false;
+        overlayOpen = false;
+        overlay = null;
+        overlayTag = null;
         appbar.setLayoutDirection(android.view.View.LAYOUT_DIRECTION_RTL);
         action.setImageResource(R.drawable.ic_info);
-        int index = 0;
-        for (int i = 0; i < 5; i++) {
-            int id = nav.getMenu().getItem(i).getItemId();
-            if (id == nav.getSelectedItemId()) {
-                index = i;
-                break;
+        applyHeading(selectedIndex());
+    }
+
+    private int selectedIndex() {
+        try {
+            for (int i = 0; i < HEADINGS.length; i++) {
+                int id = nav.getMenu().getItem(i).getItemId();
+                if (id == nav.getSelectedItemId()) return i;
             }
+        } catch (Throwable ignored) {
         }
-        applyHeading(index);
+        return 0;
     }
 
     @Override
     public void onBackPressed() {
-        if (aboutOpen) {
-            closeAbout();
+        if (overlayOpen) {
+            closeOverlay();
             return;
         }
         super.onBackPressed();

@@ -47,7 +47,7 @@ public class AboutFragment extends SafeFragment {
                     .getPackageInfo(requireContext().getPackageName(), 0).versionName;
             version.setText("Version " + name);
         } catch (Exception ignored) {
-            version.setText("Version 1.2");
+            version.setText("Version 1.3");
         }
     }
 }

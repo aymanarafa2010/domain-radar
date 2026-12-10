@@ -96,7 +96,26 @@ public class SuggestFragment extends SafeFragment {
                 ? "متاح الآن (" + res.items.size() + " من " + res.available + ") — الأقصر الأول"
                 : "متاح الآن (" + res.items.size() + ") — الأقصر الأول");
         caption.setVisibility(View.VISIBLE);
-        for (Suggest.Item it : res.items) results.addView(card(it));
+        Entitlement ent = new Entitlement(requireContext());
+        int limit = ent.suggestionLimit();
+        int shown = 0;
+        for (Suggest.Item it : res.items) {
+            if (shown >= limit) break;
+            results.addView(card(it));
+            shown++;
+        }
+        ent.countSuggestions();
+        if (shown < res.items.size()) {
+            MaterialCardView lock = Lock.card(requireContext(),
+                    "باقي " + (res.items.size() - shown) + " اسم في النسخة الكاملة",
+                    "المجاني بيعرض أول " + Plan.FREE_SUGGESTIONS
+                            + " أسماء من كل بحث. النسخة الكاملة بتعرض كل الأسماء المتاحة.");
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = Ui.dp(requireContext(), 2);
+            lock.setLayoutParams(lp);
+            results.addView(lock);
+        }
 
         footnote.setVisibility(View.VISIBLE);
         footnoteText.setText("الترتيب: الأقصر الأول، وبعدين اللي مفيش امتدادات تانية مسجلة. "

@@ -37,6 +37,8 @@ public class DropsFragment extends SafeFragment {
     private View chip95;
     private View chip90;
     private int minScore = 0;
+    private android.view.View gate;
+    private android.view.View chips;
 
     @Override
     protected View buildView(@NonNull LayoutInflater inflater, ViewGroup container) {
@@ -50,6 +52,8 @@ public class DropsFragment extends SafeFragment {
         empty = v.findViewById(R.id.empty);
         emptyTitle = v.findViewById(R.id.emptyTitle);
         emptySub = v.findViewById(R.id.emptySub);
+        gate = v.findViewById(R.id.gate);
+        chips = v.findViewById(R.id.chipGroup);
         chipAll = v.findViewById(R.id.chipAll);
         chip95 = v.findViewById(R.id.chip95);
         chip90 = v.findViewById(R.id.chip90);
@@ -63,8 +67,37 @@ public class DropsFragment extends SafeFragment {
         chip95.setOnClickListener(x -> { minScore = 95; applyFilter(); });
         chip90.setOnClickListener(x -> { minScore = 90; applyFilter(); });
 
-        refresh.setOnRefreshListener(this::load);
-        load();
+        refresh.setOnRefreshListener(() -> {
+            if (new Entitlement(requireContext()).canSeeDrops()) load();
+            else refresh.setRefreshing(false);
+        });
+        applyGate();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        try {
+            boolean open = applyGate();
+            if (open && all.isEmpty()) load();
+        } catch (Throwable t) {
+            Safe.attach(getView(), t);
+        }
+    }
+
+    /** Shows either the feed or the lock card. Returns true when the feed is allowed. */
+    private boolean applyGate() {
+        boolean open = new Entitlement(requireContext()).canSeeDrops();
+        if (gate == null) return open;
+        gate.setVisibility(open ? android.view.View.GONE : android.view.View.VISIBLE);
+        if (refresh != null) refresh.setVisibility(open ? android.view.View.VISIBLE : android.view.View.GONE);
+        if (chips != null) chips.setVisibility(open ? android.view.View.VISIBLE : android.view.View.GONE);
+        if (!open && gate.getChildCount() == 0) {
+            gate.addView(Lock.card(requireContext(), "الاسقاطات في النسخة الكاملة",
+                    "فييد الاسقاطات اليومي مع فلترة الدرجات ودرجة البراند بيفتح مع النسخة الكاملة. "
+                            + "بيانات محفظتك وتنبيهاتك زي ما هي."));
+        }
+        return open;
     }
 
     private void load() {
