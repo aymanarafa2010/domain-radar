@@ -169,8 +169,9 @@ public class Entitlement {
         return full();
     }
 
+    /** CSV export is free for everyone: it is the feature that brings people in. */
     public boolean canExport() {
-        return full();
+        return true;
     }
 
     // ---- license keys -----------------------------------------------------

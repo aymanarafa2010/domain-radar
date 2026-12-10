@@ -27,8 +27,14 @@ import java.util.Map;
  */
 public class Cloud {
 
-    /** The project owner. Firestore rules let only this account change the premium flag. */
-    public static final String ADMIN_EMAIL = "aymanarafa2010@gmail.com";
+    /**
+     * The owner's accounts. The same list is enforced in the Firestore rules, so nobody else can
+     * change the premium flag even by tampering with the app. Change it in both places together.
+     */
+    public static final String[] ADMIN_EMAILS = {
+            "aymanarafa2010@gmail.com",
+            "ayman.arafa2010@gmail.com"
+    };
 
     public interface Done {
         void onDone(boolean ok, String message);
@@ -61,7 +67,12 @@ public class Cloud {
     }
 
     public static boolean isAdmin(String email) {
-        return email != null && ADMIN_EMAIL.equalsIgnoreCase(email.trim());
+        if (email == null) return false;
+        String e = email.trim();
+        for (String admin : ADMIN_EMAILS) {
+            if (admin.equalsIgnoreCase(e)) return true;
+        }
+        return false;
     }
 
     private DocumentReference userDoc(String uid) {

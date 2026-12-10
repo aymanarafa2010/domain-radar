@@ -31,8 +31,7 @@ public class SubscriptionFragment extends SafeFragment {
     private static final String[][] FEATURES = {
             {"اقتراحات كاملة", "كل الأسماء المتاحة، مش أول 3 بس"},
             {"اسقاطات اليوم", "الفييد كامل مع فلترة الدرجات"},
-            {"إشارات المشتري", "مين معروض للبيع على نفس الاسم"},
-            {"تصدير المحفظة", "ملف CSV يفتح على Excel وGoogle Sheets"}
+            {"إشارات المشتري", "مين معروض للبيع على نفس الاسم"}
     };
 
     @Override
@@ -60,8 +59,8 @@ public class SubscriptionFragment extends SafeFragment {
         v.findViewById(R.id.planCopyInstapay).setOnClickListener(x -> copy("InstaPay", Plan.INSTAPAY));
         v.findViewById(R.id.planCopyPaypal).setOnClickListener(x -> copy("PayPal", Plan.PAYPAL));
         ((TextView) v.findViewById(R.id.planFree)).setText("بعد التجربة، المجاني بيفضل فيه "
-                + Plan.FREE_DOMAIN_CHECKS + " فحص دومين و" + Plan.FREE_SUGGESTIONS
-                + " اقتراحات. بياناتك ومحفظتك بتفضل زي ما هي.");
+                + Plan.FREE_DOMAIN_CHECKS + " فحص دومين (مدى الحياة) و" + Plan.FREE_SUGGESTIONS
+                + " اقتراحات، وتصدير المحفظة CSV مجاني على طول. بياناتك ومحفظتك بتفضل زي ما هي.");
         render();
     }
 

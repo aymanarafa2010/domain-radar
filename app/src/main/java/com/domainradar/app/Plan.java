@@ -9,7 +9,7 @@ public final class Plan {
     /** Trial length in days, counted from the first launch this phone can prove. */
     public static final int TRIAL_DAYS = 14;
 
-    /** Domain checks allowed once the trial is over. */
+    /** Domain checks allowed once the trial is over. Lifetime, not monthly. */
     public static final int FREE_DOMAIN_CHECKS = 25;
 
     /** Suggestion results shown per run once the trial is over. */
