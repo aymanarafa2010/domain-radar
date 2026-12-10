@@ -50,7 +50,7 @@
                     android:text="Ayman Arafa" />
 
                 <TextView
-                    style="@style/Text.DomainRadar.Pill"
+                    style="@style/Widget.DomainRadar.Pill"
                     android:layout_width="wrap_content"
                     android:layout_height="22dp"
                     android:layout_marginTop="10dp"
