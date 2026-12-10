@@ -23,7 +23,6 @@ public class SubscriptionFragment extends SafeFragment {
     private TextView days;
     private TextView daysLabel;
     private TextView note;
-    private TextView priceNote;
     private TextView keyStatus;
     private LinearProgressIndicator bar;
     private LinearLayout features;
@@ -48,14 +47,18 @@ public class SubscriptionFragment extends SafeFragment {
         days = v.findViewById(R.id.planDays);
         daysLabel = v.findViewById(R.id.planDaysLabel);
         note = v.findViewById(R.id.planNote);
-        priceNote = v.findViewById(R.id.planPriceNote);
         keyStatus = v.findViewById(R.id.planKeyStatus);
         bar = v.findViewById(R.id.planBar);
         features = v.findViewById(R.id.planFeatures);
         key = v.findViewById(R.id.planKey);
         v.findViewById(R.id.planActivate).setOnClickListener(x -> activate());
-        ((TextView) v.findViewById(R.id.planPrice)).setText(Plan.PRICE);
-        ((TextView) v.findViewById(R.id.planPriceUnit)).setText(Plan.PRICE_UNIT);
+        ((TextView) v.findViewById(R.id.planPayAmount)).setText(Plan.PAY_AMOUNT);
+        ((TextView) v.findViewById(R.id.planPayAmountNote)).setText(Plan.PAY_AMOUNT_NOTE);
+        ((TextView) v.findViewById(R.id.planInstapay)).setText(Plan.INSTAPAY);
+        ((TextView) v.findViewById(R.id.planInstapayIntl)).setText(Plan.INSTAPAY_INTL);
+        ((TextView) v.findViewById(R.id.planPaypal)).setText(Plan.PAYPAL);
+        v.findViewById(R.id.planCopyInstapay).setOnClickListener(x -> copy("InstaPay", Plan.INSTAPAY));
+        v.findViewById(R.id.planCopyPaypal).setOnClickListener(x -> copy("PayPal", Plan.PAYPAL));
         ((TextView) v.findViewById(R.id.planFree)).setText("بعد التجربة، المجاني بيفضل فيه "
                 + Plan.FREE_DOMAIN_CHECKS + " فحص دومين و" + Plan.FREE_SUGGESTIONS
                 + " اقتراحات. بياناتك ومحفظتك بتفضل زي ما هي.");
@@ -110,6 +113,18 @@ public class SubscriptionFragment extends SafeFragment {
         keyStatus.setVisibility(View.VISIBLE);
     }
 
+    /** Puts the number or the link on the clipboard, so paying is one tap away. */
+    private void copy(String label, String value) {
+        try {
+            android.content.ClipboardManager cm = (android.content.ClipboardManager)
+                    requireContext().getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+            cm.setPrimaryClip(android.content.ClipData.newPlainText(label, value));
+            Ui.toast(requireContext(), "اتنسخ: " + value);
+        } catch (Throwable t) {
+            Ui.toast(requireContext(), "مش قادر أنسخ، اكتبه بإيدك.");
+        }
+    }
+
     private void render() {
         Entitlement e = new Entitlement(requireContext());
         int state = e.state();
@@ -122,9 +137,13 @@ public class SubscriptionFragment extends SafeFragment {
             daysLabel.setText("كل حاجة مفتوحة على الجهاز ده");
             bar.setMax(Plan.TRIAL_DAYS);
             bar.setProgress(Plan.TRIAL_DAYS);
-            note.setText(e.license().isEmpty()
-                    ? "مفعّلة على الجهاز ده."
-                    : "مفعّلة بالمفتاح " + e.license());
+            if (e.accountPremium()) {
+                note.setText("مفعّلة على حسابك، وبتتفتح على أي جهاز تدخل بيه.");
+            } else {
+                note.setText(e.license().isEmpty()
+                        ? "مفعّلة على الجهاز ده."
+                        : "مفعّلة بالمفتاح " + e.license());
+            }
         } else if (state == Entitlement.TRIAL) {
             pill.setText("تجربة");
             Pills.apply(pill, Pills.AMBER);
@@ -145,10 +164,6 @@ public class SubscriptionFragment extends SafeFragment {
             bar.setProgress(0);
             note.setText("محفظتك وبياناتك زي ما هي. اللي مقفول هو الميزات المدفوعة بس.");
         }
-
-        priceNote.setText(state == Entitlement.PREMIUM
-                ? "المفتاح اتفعّل على الجهاز ده."
-                : "الدفع لسه بيتحدد (جوجل بلاي أو تحويل يدوي). لو معاك مفتاح تفعيل، اكتبه تحت.");
 
         features.removeAllViews();
         boolean open = e.full();

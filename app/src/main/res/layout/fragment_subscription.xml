@@ -120,6 +120,139 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
+                <TextView
+                    style="@style/Text.DomainRadar.H2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="الدفع" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:gravity="bottom"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/planPayAmount"
+                        style="@style/Text.DomainRadar.StatValue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="$5" />
+
+                    <TextView
+                        android:id="@+id/planPayAmountNote"
+                        style="@style/Text.DomainRadar.Meta"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_2"
+                        android:layout_marginBottom="3dp"
+                        android:layout_weight="1"
+                        android:text="أو ما يعادلها بالجنيه المصري على InstaPay." />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_3"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/Text.DomainRadar.Caption"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="INSTAPAY" />
+
+                        <TextView
+                            android:id="@+id/planInstapay"
+                            style="@style/Text.DomainRadar.Domain"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="01120777060" />
+
+                        <TextView
+                            android:id="@+id/planInstapayIntl"
+                            style="@style/Text.DomainRadar.Meta"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textDirection="ltr"
+                            android:text="+201120777060" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/planCopyInstapay"
+                        style="@style/Widget.DomainRadar.Button.Ghost"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/btn_h"
+                        android:minWidth="0dp"
+                        android:text="نسخ" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_3"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/Text.DomainRadar.Caption"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="PAYPAL" />
+
+                        <TextView
+                            android:id="@+id/planPaypal"
+                            style="@style/Text.DomainRadar.Domain"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="paypal.me/Ayma10" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/planCopyPaypal"
+                        style="@style/Widget.DomainRadar.Button.Ghost"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/btn_h"
+                        android:minWidth="0dp"
+                        android:text="نسخ" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/Text.DomainRadar.Meta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_3"
+                    android:text="ادفع، وبعدها ابعت الإيصال أو إيميل حسابك، وحسابك بيتفعّل ويتفتح على أي جهاز تدخل بيه." />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.DomainRadar.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_4">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -127,28 +260,20 @@
                     android:orientation="horizontal">
 
                     <TextView
-                        android:id="@+id/planPrice"
-                        style="@style/Text.DomainRadar.StatValue"
+                        style="@style/Text.DomainRadar.H2"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="$5" />
-
-                    <TextView
-                        android:id="@+id/planPriceUnit"
-                        style="@style/Text.DomainRadar.Meta"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="النسخة الكاملة" />
+                        android:text="مفتاح تفعيل يدوي" />
                 </LinearLayout>
 
                 <TextView
-                    android:id="@+id/planPriceNote"
+                    android:id="@+id/planKeyNote"
                     style="@style/Text.DomainRadar.Meta"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_2"
-                    android:text="الدفع لسه بيتحدد. لو معاك مفتاح تفعيل، اكتبه تحت." />
+                    android:text="مش عايز حساب؟ اكتب المفتاح اللي وصلك." />
 
                 <EditText
                     android:id="@+id/planKey"

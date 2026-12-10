@@ -29,6 +29,7 @@ public class Entitlement {
     static final String K_SUGGESTIONS = "suggestions_used";
     static final String K_LICENSE = "license";
     static final String K_PREMIUM_UNTIL = "premium_until";
+    static final String K_ACCOUNT = "account_premium";
 
     private static final long DAY = 86400000L;
     private static final long LIFETIME = -1L;
@@ -116,6 +117,7 @@ public class Entitlement {
     }
 
     public boolean premium() {
+        if (accountPremium()) return true;
         long until = kv.getLong(K_PREMIUM_UNTIL, 0);
         if (until == LIFETIME) return true;
         return until > 0 && now() < until;
@@ -203,6 +205,18 @@ public class Entitlement {
     /** For a future monthly plan: pass the end of the paid period. 0 or negative clears it. */
     public void premiumUntil(long ms) {
         kv.putLong(K_PREMIUM_UNTIL, ms > 0 ? ms : 0);
+    }
+
+    /**
+     * The premium state that came from the signed in account, cached on the phone so the app
+     * still unlocks with no network. It is cleared on sign out, and the manual key is separate.
+     */
+    public void setAccountPremium(boolean on) {
+        kv.putLong(K_ACCOUNT, on ? 1 : 0);
+    }
+
+    public boolean accountPremium() {
+        return kv.getLong(K_ACCOUNT, 0) == 1;
     }
 
     public void clearPremium() {

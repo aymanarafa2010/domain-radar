@@ -15,9 +15,19 @@ public final class Plan {
     /** Suggestion results shown per run once the trial is over. */
     public static final int FREE_SUGGESTIONS = 3;
 
-    /** Shown on the subscription screen. The payment route is still being decided. */
+    /** Shown on the subscription screen. Change this one line to change the price everywhere. */
     public static final String PRICE = "$5";
     public static final String PRICE_UNIT = "النسخة الكاملة";
+
+    /** The amount line and its note. No exchange rate is computed anywhere in the app. */
+    public static final String PAY_AMOUNT = PRICE;
+    public static final String PAY_AMOUNT_NOTE =
+            "أو ما يعادلها بالجنيه المصري على InstaPay، والمبلغ بيتحدد وقت التحويل.";
+
+    /** Where the money goes. Change these lines to change the payment details app-wide. */
+    public static final String INSTAPAY = "01120777060";
+    public static final String INSTAPAY_INTL = "+201120777060";
+    public static final String PAYPAL = "paypal.me/Ayma10";
 
     private Plan() {
     }

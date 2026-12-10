@@ -174,4 +174,44 @@ public class EntitlementTest {
         assertNotNull(e);
         assertEquals(Entitlement.TRIAL, e.state());
     }
+
+    @Test
+    public void accountPremiumUnlocksAndSurvivesRestart() {
+        Entitlement e = make();
+        e.setAccountPremium(true);
+        assertTrue(e.accountPremium());
+        assertTrue(e.premium());
+        assertEquals(Entitlement.PREMIUM, e.state());
+        assertTrue(e.canSeeDrops());
+        assertTrue(e.canExport());
+
+        // A restart reads the same storage through a fresh object.
+        Entitlement again = make();
+        assertTrue(again.accountPremium());
+        assertTrue(again.premium());
+        assertEquals(Entitlement.PREMIUM, again.state());
+    }
+
+    @Test
+    public void accountPremiumAloneLocksAfterSignOut() {
+        FakeKv fresh = new FakeKv();
+        Entitlement e = new Entitlement(fresh, installTime, clock);
+        e.setAccountPremium(true);
+        assertTrue(e.premium());
+        e.setAccountPremium(false);
+        assertFalse(e.accountPremium());
+        assertFalse(e.premium());
+    }
+
+    @Test
+    public void signOutKeepsTheManualKeyPremium() {
+        Entitlement e = make();
+        assertTrue(e.activate(DEMO_KEY));
+        e.setAccountPremium(true);
+        assertTrue(e.premium());
+        e.setAccountPremium(false);
+        assertFalse(e.accountPremium());
+        assertTrue(e.premium()); // the key on this phone still stands
+        assertEquals(Entitlement.PREMIUM, make().state());
+    }
 }

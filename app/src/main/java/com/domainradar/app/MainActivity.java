@@ -34,6 +34,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView subtitle;
     private ImageButton action;
     private ImageButton planButton;
+    private ImageButton accountButton;
     private BottomNavigationView nav;
 
     private Fragment current;
@@ -60,10 +61,15 @@ public class MainActivity extends AppCompatActivity {
         subtitle = findViewById(R.id.subtitle);
         action = findViewById(R.id.appbarAction);
         planButton = findViewById(R.id.appbarPlan);
+        accountButton = findViewById(R.id.appbarAccount);
         nav = findViewById(R.id.nav);
 
         // Stamps the trial start the first time the app ever opens on this phone.
         new Entitlement(this).trialStart();
+
+        // A signed in account brings its own premium state; with no network the cached value
+        // from the last run is used, and the app works exactly as before when signed out.
+        Cloud.refresh(this, null);
 
         nav.setOnItemSelectedListener(item -> {
             int index = indexOf(item.getItemId());
@@ -82,6 +88,11 @@ public class MainActivity extends AppCompatActivity {
         planButton.setOnClickListener(v -> {
             if (overlayOpen && "plan".equals(overlayTag)) closeOverlay();
             else openPlan();
+        });
+
+        accountButton.setOnClickListener(v -> {
+            if (overlayOpen && "account".equals(overlayTag)) closeOverlay();
+            else openAccount();
         });
 
         show(0);
@@ -150,6 +161,18 @@ public class MainActivity extends AppCompatActivity {
             openOverlay("plan", f, "الاشتراك", "التجربة والنسخة الكاملة", false);
         } catch (Throwable t) {
             Ui.toast(this, "تعذر فتح شاشة الاشتراك");
+        }
+    }
+
+    /** Account screen: sign up, sign in, and the premium state that follows the account. */
+    public void openAccount() {
+        try {
+            FragmentManager fm = getSupportFragmentManager();
+            Fragment f = fm.findFragmentByTag("account");
+            if (f == null) f = new AccountFragment();
+            openOverlay("account", f, "الحساب", "تسجيل ودخول ومزامنة", false);
+        } catch (Throwable t) {
+            Ui.toast(this, "تعذر فتح شاشة الحساب");
         }
     }
 

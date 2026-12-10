@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "156973342555",
+    "project_id": "domain-radar-2de8a",
+    "storage_bucket": "domain-radar-2de8a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:156973342555:android:141ce39e109524a1fc047e",
+        "android_client_info": {
+          "package_name": "com.domainradar.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBYDoXEdkRj9sh9oZymGGuw37zKJiQX6kI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
