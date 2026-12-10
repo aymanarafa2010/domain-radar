@@ -47,9 +47,9 @@ public class AboutFragment extends Fragment {
         try {
             String name = requireContext().getPackageManager()
                     .getPackageInfo(requireContext().getPackageName(), 0).versionName;
-            version.setText("الإصدار " + name);
+            version.setText("Version " + name);
         } catch (Exception ignored) {
-            version.setText("الإصدار 0.7");
+            version.setText("Version 0.8");
         }
     }
 }

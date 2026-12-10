@@ -3,7 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg">
+    android:background="@color/bg"
+    android:layoutDirection="ltr">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -34,9 +35,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center"
-                        android:text="أع"
+                        android:text="AA"
                         android:textColor="@color/accent"
-                        android:textSize="24sp"
+                        android:textSize="22sp"
                         android:textStyle="bold" />
                 </FrameLayout>
 
@@ -46,25 +47,16 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_3"
-                    android:text="أيمن عرفة" />
+                    android:text="Ayman Arafa" />
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="Ayman Arafa"
-                    android:textColor="@color/muted"
-                    android:textDirection="ltr"
-                    android:textSize="13sp" />
-
-                <TextView
-                    style="@style/Widget.DomainRadar.Pill"
+                    style="@style/Text.DomainRadar.Pill"
                     android:layout_width="wrap_content"
                     android:layout_height="22dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginBottom="@dimen/space_2"
                     android:background="@drawable/pill_ok"
-                    android:text="المطوّر"
+                    android:text="Developer"
                     android:textColor="@color/accent" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -84,14 +76,14 @@
                     style="@style/Text.DomainRadar.Caption"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="الخبرة" />
+                    android:text="Experience" />
 
                 <TextView
                     style="@style/Text.DomainRadar.Body"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_2"
-                    android:text="خبرة في تجارة الدومينات منذ 2020" />
+                    android:text="Domain trading experience since 2020" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -128,7 +120,7 @@
                         style="@style/Text.DomainRadar.Caption"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="للتواصل" />
+                        android:text="Email" />
 
                     <TextView
                         android:id="@+id/email"
@@ -137,14 +129,14 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="ayman.arafa2010@gmail.com"
-                        android:textColor="@color/accent"
-                        android:textDirection="ltr" />
+                        android:textColor="@color/accent" />
                 </LinearLayout>
 
                 <ImageView
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:contentDescription="@null"
+                    android:rotation="180"
                     android:src="@drawable/ic_chevron"
                     app:tint="@color/dim" />
             </LinearLayout>
@@ -176,7 +168,6 @@
                         android:layout_gravity="center"
                         android:text="f"
                         android:textColor="@color/accent"
-                        android:textDirection="ltr"
                         android:textSize="17sp"
                         android:textStyle="bold" />
                 </FrameLayout>
@@ -192,7 +183,7 @@
                         style="@style/Text.DomainRadar.Caption"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="فيسبوك / Facebook" />
+                        android:text="Facebook" />
 
                     <TextView
                         style="@style/Text.DomainRadar.Body"
@@ -200,14 +191,14 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="facebook.com/zizo.love2"
-                        android:textColor="@color/accent"
-                        android:textDirection="ltr" />
+                        android:textColor="@color/accent" />
                 </LinearLayout>
 
                 <ImageView
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:contentDescription="@null"
+                    android:rotation="180"
                     android:src="@drawable/ic_chevron"
                     app:tint="@color/dim" />
             </LinearLayout>
@@ -228,28 +219,28 @@
                     style="@style/Text.DomainRadar.Caption"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="عن التطبيق" />
+                    android:text="About the app" />
 
                 <TextView
                     style="@style/Text.DomainRadar.Meta"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_2"
-                    android:text="Domain Radar بيجمع أدوات الدومينات في مكان واحد: قائمة الاسقاطات، فحص التسجيل والسعر، تقييم الاسم، اقتراحات، متابعة المحفظة، وتنبيهات لما يتم تسجيل اسم تراقبه." />
+                    android:text="Domain Radar puts the everyday domain tools in one place: today's dropped names, availability checks with live prices, a scored read on a name, keyword suggestions, portfolio expiry tracking, and alerts when a name you watch gets registered." />
 
                 <TextView
                     style="@style/Text.DomainRadar.Caption"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_3"
-                    android:text="المصادر" />
+                    android:text="Sources" />
 
                 <TextView
                     style="@style/Text.DomainRadar.Meta"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_2"
-                    android:text="Namedry · RDAP · Porkbun — كلها عامة ومجانية، وبياناتك بتتخزن على الموبايل." />
+                    android:text="Namedry (drop list), RDAP registry data, and Porkbun pricing. All public and free, no account needed, and your portfolio and watch list stay on the phone." />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -260,6 +251,6 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_4"
             android:gravity="center"
-            android:text="الإصدار 0.7" />
+            android:text="Version 0.8" />
     </LinearLayout>
 </ScrollView>

@@ -29,6 +29,7 @@ public class MainActivity extends AppCompatActivity {
             {"تنبيهات", "فحص تلقائي كل 6 ساعات"}
     };
 
+    private android.view.View appbar;
     private TextView title;
     private TextView subtitle;
     private ImageButton action;
@@ -50,6 +51,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        appbar = findViewById(R.id.appbar);
         title = findViewById(R.id.title);
         subtitle = findViewById(R.id.subtitle);
         action = findViewById(R.id.appbarAction);
@@ -131,8 +133,10 @@ public class MainActivity extends AppCompatActivity {
         tx.show(about);
         tx.commitAllowingStateLoss();
         aboutOpen = true;
-        title.setText("حول");
-        subtitle.setText("Domain Radar · المطوّر والتواصل");
+        // About is an English screen, so the app bar follows it left-to-right.
+        appbar.setLayoutDirection(android.view.View.LAYOUT_DIRECTION_LTR);
+        title.setText("About");
+        subtitle.setText("Domain Radar · Developer & contact");
         action.setImageResource(R.drawable.ic_back);
     }
 
@@ -144,6 +148,7 @@ public class MainActivity extends AppCompatActivity {
         if (current != null) tx.show(current);
         tx.commitAllowingStateLoss();
         aboutOpen = false;
+        appbar.setLayoutDirection(android.view.View.LAYOUT_DIRECTION_RTL);
         action.setImageResource(R.drawable.ic_info);
         int index = 0;
         for (int i = 0; i < 5; i++) {
