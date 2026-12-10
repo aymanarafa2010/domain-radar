@@ -147,7 +147,14 @@ public class EntitlementTest {
         assertEquals(Plan.FREE_SUGGESTIONS, e.suggestionLimit());
         assertFalse(e.canSeeDrops());
         assertFalse(e.canSeeBuyers());
-        assertFalse(e.canExport());
+    }
+
+    @Test
+    public void exportIsFreeForEveryone() {
+        Entitlement e = make();
+        clock.advanceDays(20); // trial over, free tier
+        assertEquals(Entitlement.FREE, e.state());
+        assertTrue("CSV export is free on the free tier", e.canExport());
     }
 
     @Test
