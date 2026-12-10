@@ -185,6 +185,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_4"
-            android:text="بعد التجربة، المجاني بيفضل فيه فحص دومين واحد و3 اقتراحات. بياناتك ومحفظتك بتفضل زي ما هي." />
+            android:text="بعد التجربة، المجاني بيفضل فيه 25 فحص دومين و3 اقتراحات. بياناتك ومحفظتك بتفضل زي ما هي." />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

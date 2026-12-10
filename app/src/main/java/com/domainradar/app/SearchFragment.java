@@ -36,7 +36,7 @@ public class SearchFragment extends SafeFragment {
     private LinearLayout tldRow;
     private LinearLayout regButtons;
     private MaterialCardView resultCard;
-    private android.view.View gate;
+    private android.widget.LinearLayout gate;
 
     @Override
     protected View buildView(@NonNull LayoutInflater inflater, ViewGroup container) {
@@ -189,7 +189,7 @@ public class SearchFragment extends SafeFragment {
         try {
             gate.removeAllViews();
             gate.addView(Lock.card(requireContext(), "الفحص المجاني خلص",
-                    "المجاني فيه فحص دومين واحد. النسخة الكاملة بتفتح فحص من غير حد، "
+                    "المجاني فيه 25 فحص. النسخة الكاملة بتفتح فحص من غير حد، "
                             + "مع التقييم وإشارات المشتري."));
             gate.setVisibility(android.view.View.VISIBLE);
             resultCard.setVisibility(android.view.View.GONE);

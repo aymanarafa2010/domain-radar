@@ -10,7 +10,7 @@ public final class Plan {
     public static final int TRIAL_DAYS = 14;
 
     /** Domain checks allowed once the trial is over. */
-    public static final int FREE_DOMAIN_CHECKS = 1;
+    public static final int FREE_DOMAIN_CHECKS = 25;
 
     /** Suggestion results shown per run once the trial is over. */
     public static final int FREE_SUGGESTIONS = 3;

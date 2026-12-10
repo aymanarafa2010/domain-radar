@@ -37,7 +37,7 @@ public class DropsFragment extends SafeFragment {
     private View chip95;
     private View chip90;
     private int minScore = 0;
-    private android.view.View gate;
+    private android.widget.LinearLayout gate;
     private android.view.View chips;
 
     @Override
