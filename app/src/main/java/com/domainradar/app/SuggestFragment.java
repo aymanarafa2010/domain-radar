@@ -14,22 +14,17 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
+import com.google.android.material.card.MaterialCardView;
 
 /** Section 4: build candidate names from a keyword, then check them at the registry. */
 public class SuggestFragment extends Fragment {
-
-    private static final String[] SUFFIX = {"ly", "hub", "base", "lab", "forge", "nest", "peak",
-            "mint", "zone", "wise", "pro", "now", "app", "kit", "bay", "loop"};
 
     private EditText input;
     private TextView status;
     private TextView caption;
     private LinearLayout results;
     private View footnote;
+    private TextView go;
 
     @Nullable
     @Override
@@ -45,7 +40,8 @@ public class SuggestFragment extends Fragment {
         caption = v.findViewById(R.id.caption);
         results = v.findViewById(R.id.results);
         footnote = v.findViewById(R.id.footnote);
-        v.findViewById(R.id.go).setOnClickListener(x -> run());
+        go = v.findViewById(R.id.go);
+        go.setOnClickListener(x -> run());
     }
 
     private void run() {
@@ -54,54 +50,70 @@ public class SuggestFragment extends Fragment {
             Ui.toast(requireContext(), "اكتب كلمة");
             return;
         }
-        final String keyword = raw.replaceAll("[^a-z0-9]", "");
+        final String keyword = raw.replaceAll("[^a-z]", "");
         if (keyword.length() < 3) {
             Ui.toast(requireContext(), "كلمة قصيرة جداً");
             return;
         }
-        Set<String> candidates = new LinkedHashSet<>();
-        for (String s : SUFFIX) {
-            String c = keyword + s;
-            if (c.endsWith("si")) continue;
-            candidates.add(c + ".com");
-        }
-        final List<String> list = new ArrayList<>(candidates);
-        final int total = Math.min(list.size(), 16);
+
         results.removeAllViews();
         caption.setVisibility(View.GONE);
         footnote.setVisibility(View.GONE);
-        status.setText("جارٍ فحص " + total + " اسم في السجل...");
+        go.setEnabled(false);
+        status.setText("جارٍ تجهيز الأسماء من «" + keyword + "»...");
 
         Ui.io(() -> {
-            Prices.load();
-            final List<Row> found = new ArrayList<>();
-            for (int i = 0; i < total; i++) {
-                Rdap.R r = Rdap.check(list.get(i));
-                if (r.available()) {
-                    Row row = new Row(r.domain);
-                    String p = Prices.price(r.domain);
-                    row.pill = p == null ? "متاح" : "$" + p;
-                    found.add(row);
-                }
-            }
+            final Suggest.Result res = Suggest.run(keyword, (done, total) ->
+                    Ui.main(() -> {
+                        if (!isAdded()) return;
+                        status.setText("جارٍ الفحص: " + done + " من " + total);
+                    }));
             Ui.main(() -> {
                 if (!isAdded()) return;
-                if (found.isEmpty()) {
-                    status.setText("لا يوجد اسم متاح من هذه التركيبة الآن. جرّب كلمة أخرى.");
-                    return;
-                }
-                status.setText("الكلمة: " + keyword);
-                caption.setText("متاح الآن (" + found.size() + ")");
-                caption.setVisibility(View.VISIBLE);
-                for (Row row : found) results.addView(card(row));
-                footnote.setVisibility(View.VISIBLE);
+                go.setEnabled(true);
+                render(keyword, res);
             });
         });
     }
 
-    private View card(final Row row) {
-        com.google.android.material.card.MaterialCardView c =
-                new com.google.android.material.card.MaterialCardView(requireContext());
+    private void render(String keyword, Suggest.Result res) {
+        if (res.tried == 0) {
+            status.setText("«" + keyword + "» قصيرة أو طويلة زيادة. جرّب كلمة من 3 لـ 14 حرف.");
+            return;
+        }
+
+        if (res.available == 0) {
+            status.setText("جرّبت " + res.tried + " اسم حوالين «" + keyword + "» — مفيش ولا واحد متاح");
+            caption.setVisibility(View.GONE);
+            footnote.setVisibility(View.VISIBLE);
+            footnote.setText("من اللي اتجرب: " + join(res.samples)
+                    + "\nجرّب كلمة أقصر، أو كلمة مختلفة، أو بص على قسم الاسقاطات.");
+            return;
+        }
+
+        status.setText("جرّبت " + res.tried + " اسم · لقيت " + res.available + " متاح");
+        caption.setText(res.available > res.items.size()
+                ? "متاح الآن (" + res.items.size() + " من " + res.available + ") — الأقصر الأول"
+                : "متاح الآن (" + res.items.size() + ") — الأقصر الأول");
+        caption.setVisibility(View.VISIBLE);
+        for (Suggest.Item it : res.items) results.addView(card(it));
+
+        footnote.setVisibility(View.VISIBLE);
+        footnote.setText("الترتيب: الأقصر الأول، وبعدين اللي مفيش امتدادات تانية مسجلة. "
+                + "علامة «شركة على .net» إشارة إن في شركة شغالة على نفس الاسم — راجعها قبل ما تشتري.");
+    }
+
+    private String join(java.util.List<String> names) {
+        StringBuilder sb = new StringBuilder();
+        for (String n : names) {
+            if (sb.length() > 0) sb.append(" · ");
+            sb.append(n);
+        }
+        return sb.toString();
+    }
+
+    private View card(final Suggest.Item item) {
+        MaterialCardView c = new MaterialCardView(requireContext());
         c.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.surface));
         c.setStrokeColor(ContextCompat.getColor(requireContext(), R.color.outline));
         c.setStrokeWidth(Ui.dp(requireContext(), 1));
@@ -112,23 +124,25 @@ public class SuggestFragment extends Fragment {
         int pv = Ui.dp(requireContext(), 12);
         c.setContentPadding(ph, pv, ph, pv);
 
-        LinearLayout rowLayout = new LinearLayout(requireContext());
-        rowLayout.setOrientation(LinearLayout.HORIZONTAL);
-        rowLayout.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        LinearLayout box = new LinearLayout(requireContext());
+        box.setOrientation(LinearLayout.VERTICAL);
+
+        LinearLayout row = new LinearLayout(requireContext());
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
 
         TextView name = new TextView(requireContext());
-        name.setText(row.name);
+        name.setText(item.name);
         name.setTextSize(16);
         name.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
         name.setTextColor(ContextCompat.getColor(requireContext(), R.color.text));
-        rowLayout.addView(name);
+        row.addView(name);
 
-        View spacer = new View(requireContext());
-        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, 1, 1f);
-        rowLayout.addView(spacer, slp);
+        row.addView(new View(requireContext()),
+                new LinearLayout.LayoutParams(0, 1, 1f));
 
         TextView pill = new TextView(requireContext());
-        pill.setText(row.pill);
+        pill.setText(item.price == null ? "متاح" : "$" + item.price);
         pill.setTextSize(11);
         pill.setTypeface(null, Typeface.BOLD);
         pill.setGravity(android.view.Gravity.CENTER);
@@ -136,11 +150,23 @@ public class SuggestFragment extends Fragment {
         pill.setTextColor(ContextCompat.getColor(requireContext(), R.color.accent));
         int p = Ui.dp(requireContext(), 9);
         pill.setPadding(p, 0, p, 0);
-        rowLayout.addView(pill, new LinearLayout.LayoutParams(
+        row.addView(pill, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, Ui.dp(requireContext(), 22)));
+        box.addView(row);
 
-        c.addView(rowLayout);
-        c.setOnClickListener(x -> Detail.show(requireContext(), row.name, ""));
+        if (item.buyer != null && !item.buyer.isEmpty()) {
+            TextView buyer = new TextView(requireContext());
+            buyer.setText(item.buyer);
+            buyer.setTextSize(12);
+            buyer.setTextColor(ContextCompat.getColor(requireContext(), R.color.score));
+            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            blp.topMargin = Ui.dp(requireContext(), 6);
+            box.addView(buyer, blp);
+        }
+
+        c.addView(box);
+        c.setOnClickListener(x -> Detail.show(requireContext(), item.name, ""));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         lp.bottomMargin = Ui.dp(requireContext(), 12);
