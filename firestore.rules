@@ -1,0 +1,51 @@
+rules_version = '2';
+
+// Domain Radar
+//
+// A user reads and writes only their own document. The premium flag is written only by an
+// admin, and an admin is a confirmed account whose UID has a document in the admins collection.
+// That collection is written only from the project console, so neither a signup nor a modified
+// app can grant admin. Deploy this file from the Firebase console (Firestore > Rules).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function verified() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return verified()
+          && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Admin bindings: readable only by the account itself, writable only from the console.
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+
+      // A new account always starts unpaid.
+      allow create: if signedIn() && request.auth.uid == uid
+                    && request.resource.data.premium == false;
+
+      // The owner of the document may change anything except the premium fields.
+      allow update: if isAdmin()
+                    || (signedIn() && request.auth.uid == uid
+                        && !request.resource.data.diff(resource.data).affectedKeys()
+                            .hasAny(['premium', 'premiumSince', 'premiumNote']));
+
+      allow delete: if isAdmin();
+
+      match /portfolio/{docId} {
+        allow read, write: if signedIn() && (request.auth.uid == uid || isAdmin());
+      }
+    }
+  }
+}

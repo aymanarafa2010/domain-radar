@@ -1,5 +1,6 @@
 package com.domainradar.app;
 
+import android.net.Uri;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -8,14 +9,18 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 
 import java.util.List;
 
 /**
- * Sign up, sign in, and the account's premium state. Nothing here is required: the app keeps
- * working signed out, on the trial, the free tier and license keys exactly as before.
+ * Sign up, sign in, the account's premium state, and the backup file.
+ *
+ * Nothing here is required: the app keeps working signed out, on the trial, the free tier and
+ * license keys exactly as before.
  */
 public class AccountFragment extends SafeFragment {
 
@@ -24,12 +29,26 @@ public class AccountFragment extends SafeFragment {
     private TextView note;
     private TextView status;
     private TextView syncStatus;
+    private TextView verifyNote;
+    private TextView backupStatus;
     private EditText emailInput;
     private EditText passInput;
     private View authBox;
     private View signedBox;
+    private View verifyBox;
     private View adminBox;
     private LinearLayout users;
+
+    private final ActivityResultLauncher<String> saveBackup =
+            registerForActivityResult(new ActivityResultContracts.CreateDocument("application/json"),
+                    uri -> {
+                        if (uri != null) writeBackup(uri);
+                    });
+
+    private final ActivityResultLauncher<String[]> openBackup =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri != null) readBackup(uri);
+            });
 
     @Override
     protected View buildView(@NonNull LayoutInflater inflater, ViewGroup container) {
@@ -43,10 +62,13 @@ public class AccountFragment extends SafeFragment {
         note = v.findViewById(R.id.accNote);
         status = v.findViewById(R.id.accStatus);
         syncStatus = v.findViewById(R.id.accSyncStatus);
+        verifyNote = v.findViewById(R.id.accVerifyNote);
+        backupStatus = v.findViewById(R.id.accBackupStatus);
         emailInput = v.findViewById(R.id.accEmailInput);
         passInput = v.findViewById(R.id.accPass);
         authBox = v.findViewById(R.id.accAuthBox);
         signedBox = v.findViewById(R.id.accSignedBox);
+        verifyBox = v.findViewById(R.id.accVerifyBox);
         adminBox = v.findViewById(R.id.accAdminBox);
         users = v.findViewById(R.id.accUsers);
 
@@ -55,6 +77,10 @@ public class AccountFragment extends SafeFragment {
         v.findViewById(R.id.accLogout).setOnClickListener(x -> logout());
         v.findViewById(R.id.accSync).setOnClickListener(x -> sync());
         v.findViewById(R.id.accRefresh).setOnClickListener(x -> loadUsers());
+        v.findViewById(R.id.accResend).setOnClickListener(x -> sendVerification());
+        v.findViewById(R.id.accVerifyDone).setOnClickListener(x -> refreshVerification());
+        v.findViewById(R.id.accBackup).setOnClickListener(x -> startBackup());
+        v.findViewById(R.id.accRestore).setOnClickListener(x -> startRestore());
         render();
     }
 
@@ -79,14 +105,19 @@ public class AccountFragment extends SafeFragment {
     private void render() {
         Account a = account();
         boolean signed = a != null && a.signedIn();
+        boolean verified = signed && a.verified();
         Entitlement e = new Entitlement(requireContext());
 
         authBox.setVisibility(signed ? View.GONE : View.VISIBLE);
         signedBox.setVisibility(signed ? View.VISIBLE : View.GONE);
+        verifyBox.setVisibility(signed && !verified ? View.VISIBLE : View.GONE);
 
         if (signed) {
             email.setText(a.email());
-            setPill("متصل", true);
+            setPill(verified ? "متصل" : "متصل · مش متأكد", verified);
+            if (!verified) {
+                verifyNote.setText("الإيميل " + a.email() + " لسه مش متأكد. لحد ما تدوس الرابط اللي في الرسالة، الحساب مش هيتفعّل ومش هتلاقي لوحة الإدارة.");
+            }
             note.setText(e.accountPremium()
                     ? "النسخة الكاملة مفعّلة على الحساب ده. أي جهاز تدخل بيه بيتفتح لوحده."
                     : "الحساب متصل. لو دفعت، فعّل حسابك من شاشة الاشتراك وهيتفتح على أي جهاز.");
@@ -96,9 +127,18 @@ public class AccountFragment extends SafeFragment {
             note.setText("الحساب اختياري. التطبيق شغال بنفس القوة من غيره — الحساب بس بيخلي التفعيل والمحفظة يتحفظوا في مكان واحد.");
         }
 
-        boolean admin = signed && Cloud.isAdmin(a.email());
-        adminBox.setVisibility(admin ? View.VISIBLE : View.GONE);
-        if (admin && users.getChildCount() == 0) loadUsers();
+        adminBox.setVisibility(View.GONE);
+        if (verified) {
+            try {
+                final String uid = a.uid();
+                new Cloud().admin(uid, ok -> {
+                    if (!isAdded()) return;
+                    adminBox.setVisibility(ok ? View.VISIBLE : View.GONE);
+                    if (ok && users.getChildCount() == 0) loadUsers();
+                });
+            } catch (Throwable ignored) {
+            }
+        }
     }
 
     private void setPill(String text, boolean ok) {
@@ -122,6 +162,7 @@ public class AccountFragment extends SafeFragment {
             say(msg, ok);
             if (ok) {
                 passInput.setText("");
+                if (create) sendVerification();
                 afterSignIn();
             }
         };
@@ -130,6 +171,30 @@ public class AccountFragment extends SafeFragment {
             else a.login(mail, pass, done);
         } catch (Throwable t) {
             say("تعذر: " + Safe.describe(t).split("\n")[0], false);
+        }
+    }
+
+    private void sendVerification() {
+        Account a = account();
+        if (a == null) return;
+        try {
+            a.sendVerification((ok, msg) -> {
+                if (isAdded()) say(msg, ok);
+            });
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void refreshVerification() {
+        Account a = account();
+        if (a == null) return;
+        try {
+            a.reload((ok, msg) -> {
+                if (!isAdded()) return;
+                say(msg, ok);
+                render();
+            });
+        } catch (Throwable ignored) {
         }
     }
 
@@ -174,6 +239,52 @@ public class AccountFragment extends SafeFragment {
         status.setVisibility(View.VISIBLE);
         status.setText(text);
         status.setTextColor(ContextCompat.getColor(requireContext(),
+                ok ? R.color.accent : R.color.warn));
+    }
+
+    // ---- backup file ------------------------------------------------------
+
+    private void startBackup() {
+        try {
+            saveBackup.launch("domain-radar-backup.json");
+        } catch (Throwable t) {
+            backupSay("تعذر فتح نافذة الحفظ.", false);
+        }
+    }
+
+    private void startRestore() {
+        try {
+            openBackup.launch(new String[]{"application/json", "text/plain", "*/*"});
+        } catch (Throwable t) {
+            backupSay("تعذر فتح نافذة الاختيار.", false);
+        }
+    }
+
+    private void writeBackup(Uri uri) {
+        try {
+            Backup.write(requireContext(), uri, Backup.json(requireContext()));
+            backupSay("النسخة اتحفظت. احتفظ بالملف في مكان آمن.", true);
+        } catch (Throwable t) {
+            backupSay("مقدرتش أحفظ الملف.", false);
+        }
+    }
+
+    private void readBackup(Uri uri) {
+        try {
+            String text = Backup.read(requireContext(), uri);
+            int added = Backup.restore(requireContext(), text);
+            if (added < 0) backupSay("الملف ده مش نسخة احتياطية من Domain Radar.", false);
+            else if (added == 0) backupSay("الملف اتقرأ، وكل اللي فيه موجود عندك بالفعل.", true);
+            else backupSay("تمت الاستعادة: " + added + " عنصر جديد.", true);
+        } catch (Throwable t) {
+            backupSay("مقدرتش أقرأ الملف.", false);
+        }
+    }
+
+    private void backupSay(String text, boolean ok) {
+        backupStatus.setVisibility(View.VISIBLE);
+        backupStatus.setText(text);
+        backupStatus.setTextColor(ContextCompat.getColor(requireContext(),
                 ok ? R.color.accent : R.color.warn));
     }
 

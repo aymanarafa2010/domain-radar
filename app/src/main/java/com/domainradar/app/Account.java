@@ -76,6 +76,44 @@ public class Account {
         }
     }
 
+    public boolean verified() {
+        FirebaseUser u = user();
+        return u != null && u.isEmailVerified();
+    }
+
+    /** Sends the verification mail. Nothing privileged works until the address is confirmed. */
+    public void sendVerification(Done done) {
+        final FirebaseUser u = user();
+        if (u == null) {
+            done.onDone(false, "مش مسجل دخول.");
+            return;
+        }
+        u.sendEmailVerification().addOnCompleteListener(t -> done.onDone(t.isSuccessful(),
+                t.isSuccessful()
+                        ? "بعتنا رسالة تحقق على " + u.getEmail() + ". افتحها ودوس الرابط."
+                        : "مش قادر أبعت رسالة التحقق دلوقتي. جرب تاني."));
+    }
+
+    /** Re-reads the account from the server, so a freshly confirmed address is seen. */
+    public void reload(Done done) {
+        final FirebaseUser u = user();
+        if (u == null) {
+            done.onDone(false, "مش مسجل دخول.");
+            return;
+        }
+        u.reload().addOnCompleteListener(t -> {
+            if (!t.isSuccessful()) {
+                done.onDone(false, "مش قادر أتأكد دلوقتي. جرب تاني.");
+                return;
+            }
+            u.getIdToken(true).addOnCompleteListener(t2 -> {
+                boolean ok = u.isEmailVerified();
+                done.onDone(ok, ok ? "الإيميل اتأكد. الحساب جاهز."
+                        : "لسه الإيميل مش متأكد. افتح الرسالة ودوس الرابط الأول.");
+            });
+        });
+    }
+
     public void logout() {
         auth.signOut();
     }

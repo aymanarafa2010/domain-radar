@@ -27,14 +27,10 @@ import java.util.Map;
  */
 public class Cloud {
 
-    /**
-     * The owner's accounts. The same list is enforced in the Firestore rules, so nobody else can
-     * change the premium flag even by tampering with the app. Change it in both places together.
-     */
-    public static final String[] ADMIN_EMAILS = {
-            "aymanarafa2010@gmail.com",
-            "ayman.arafa2010@gmail.com"
-    };
+    /** Which account is an admin. Resolved from the server, never from a string in the app. */
+    public interface Admin {
+        void onAdmin(boolean admin);
+    }
 
     public interface Done {
         void onDone(boolean ok, String message);
@@ -66,13 +62,20 @@ public class Cloud {
         MAIN.post(r);
     }
 
-    public static boolean isAdmin(String email) {
-        if (email == null) return false;
-        String e = email.trim();
-        for (String admin : ADMIN_EMAILS) {
-            if (admin.equalsIgnoreCase(e)) return true;
+    /**
+     * Admin means: a confirmed address, and a document in the admins collection under this UID.
+     * That collection can only be written from the project console, so no app and no signup can
+     * grant it. The Firestore rules check the same document on every write.
+     */
+    public void admin(String uid, final Admin cb) {
+        if (uid == null || uid.isEmpty()) {
+            main(() -> cb.onAdmin(false));
+            return;
         }
-        return false;
+        db.collection("admins").document(uid).get().addOnCompleteListener(t -> {
+            boolean ok = t.isSuccessful() && t.getResult() != null && t.getResult().exists();
+            main(() -> cb.onAdmin(ok));
+        });
     }
 
     private DocumentReference userDoc(String uid) {
